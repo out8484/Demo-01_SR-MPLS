@@ -1,6 +1,6 @@
 # Version History (`Demo-01_SR-MPLS`)
 
-본 문서는 `Demo-01_SR-MPLS` 프로젝트(Streamlit 웹 포털, `Demo-01_SR-MPLS.html` 대시보드, `Network_Topology_Studio` 편집기)의 변경 이력을 Semantic Versioning 규칙에 따라 관리합니다.
+본 문서는 `Demo-01_SR-MPLS` 프로젝트(Streamlit 웹 포털 `Demo-01_SR-MPLS.py`, `Service_Topology_대시보드` HTML, `Network_Topology_Studio` 편집기, `access_device.py` 장비 접속 서버)의 변경 이력을 Semantic Versioning 규칙에 따라 관리합니다.
 
 - **Major 버전 증가 (`v1.0` → `v2.0`)**: 장비 추가/삭제, 토폴로지 구조 변경, 대규모 서비스 개통/변경 등 큰 변경 사항
 - **Minor 버전 증가 (`v1.0` → `v1.1`)**: 노드 위치 이동, UI/레이아웃 개선, 파일 정리, 소규모 설정 변경 등 작은 변경 사항
@@ -15,3 +15,4 @@
 | 2026-11-30 10:14:00 | `Demo-01_SR-MPLS.py`, `Demo-01_SR-MPLS.html`, `topology_server.py` | **v1.0** | `MINOR` | 리포지터리명과 일치하도록 실행 파일명 통일 (`streamlit_app.py` → `Demo-01_SR-MPLS.py`, `Service_Topology_v1.0.html` → `Demo-01_SR-MPLS.html`) 및 Streamlit 엔트리포인트 재연결 |
 | 2026-11-30 10:26:00 | `devices.yaml`, `service check/` | **v1.0** | `MINOR` | 중복·구버전 파일 제거 (루트 `devices.yaml` 및 공백 폴더 `service check/` 삭제) |
 | 2026-11-30 10:31:00 | `README.md`, `TOPOLOGY.md`, `VERSIONS.md` | **v1.0** | `MINOR` | 최신 리포지터리 구조, Streamlit 공개 URL, Python/HTML 역할 설명 및 마주보는 Mermaid 토폴로지 문서 일괄 업데이트 |
+| 2026-11-30 10:39:00 | `Service_Topology_대시보드_v1.0.html`, `access_device.py` | **v1.0** | `MINOR` | 직관적 역할 구분을 위해 파일명 변경 (`Demo-01_SR-MPLS.html` → `Service_Topology_대시보드_v1.0.html`, `topology_server.py` → `access_device.py`) 및 문서·코드 참조 일괄 반영 |

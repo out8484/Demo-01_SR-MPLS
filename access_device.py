@@ -9,7 +9,7 @@ Provides:
   4. Semantic Versioned File Saving (/api/save-version) into the workspace directory
 
 Usage:
-  python3 topology_server.py [--port 8080]
+  python3 access_device.py [--port 8080]
 """
 
 import argparse
@@ -328,7 +328,7 @@ class TopologyRequestHandler(BaseHTTPRequestHandler):
             )
 
         if req_path == "/" or req_path == "":
-            req_path = "/Demo-01_SR-MPLS.html"
+            req_path = "/Service_Topology_대시보드_v1.0.html"
 
         # Prevent path traversal outside BASE_DIR
         target = (BASE_DIR / req_path.lstrip("/")).resolve()
@@ -381,8 +381,8 @@ class TopologyRequestHandler(BaseHTTPRequestHandler):
             bump_type = data.get("bump_type", "MINOR")
             note = data.get("note", "Updated via Web UI")
 
-            # Strict filename sanitization: only allow *_vX.Y.html in BASE_DIR
-            if not re.match(r"^[A-Za-z0-9_\-]+_v\d+\.\d+\.html$", filename):
+            # Strict filename sanitization: allow Unicode letters/digits/_/- with _vX.Y.html
+            if not re.match(r"^[\w\-]+_v\d+\.\d+\.html$", filename):
                 return self._send_json(400, {"ok": False, "error": f"허용되지 않는 파일명 형식: {filename}"})
 
             out_path = (BASE_DIR / filename).resolve()
@@ -421,7 +421,7 @@ def main():
     print("=" * 72)
     print(" 🌐 Network Topology Studio & Service Topology Live Backend")
     print("=" * 72)
-    print(f" * 대시보드형 구성도 : http://{args.host}:{args.port}/Demo-01_SR-MPLS.html")
+    print(f" * 대시보드형 구성도 : http://{args.host}:{args.port}/Service_Topology_대시보드_v1.0.html")
     print(f" * 편집형 스튜디오   : http://{args.host}:{args.port}/Network_Topology_Studio_v1.0.html")
     print(" * Live APIs         : /api/health, /api/show, /api/config, /api/save-version")
     print(" * 종료하려면 Ctrl+C를 누르세요.")

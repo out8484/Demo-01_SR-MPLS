@@ -2,7 +2,7 @@
 Demo-01_SR-MPLS · DC Fabric & EVPN-VPWS E-Line Interactive Demo Portal
 ======================================================================
 Streamlit web application showcasing:
-  1. Demo-01_SR-MPLS.html (Face-to-Face PTX Dashboard + Demo/Live CLI & Config)
+  1. Service_Topology_대시보드_v1.0.html (Face-to-Face PTX Dashboard + Demo/Live CLI & Config)
   2. Network_Topology_Studio_v1.0.html (Interactive Topology Editor & Neighbor Isolation)
   3. E-Line (EVPN-VPWS over SR-MPLS) Control/Data Plane Verification Guide
   4. Automated SR-MPLS / EVPN Configuration Generator (IP Calculator + Jinja2)
@@ -226,8 +226,8 @@ irb.10                  up    up   inet     192.10.1.2/24""",
 
 def build_cloud_demo_service_html(html_text: str) -> str:
     """
-    Injects a seamless Cloud Demo Mode fallback into Demo-01_SR-MPLS.html:
-    - If a local topology_server.py backend is reachable, uses Live SSH/NETCONF.
+    Injects a seamless Cloud Demo Mode fallback into Service_Topology_대시보드_v1.0.html:
+    - If a local access_device.py backend is reachable, uses Live SSH/NETCONF.
     - Otherwise (e.g., on Streamlit Community Cloud), responds interactively with
       captured real lab CLI outputs & simulated show | compare diff previews!
     """
@@ -291,7 +291,7 @@ def build_cloud_demo_service_html(html_text: str) -> str:
           `Command: ${{cmd}}\\n` +
           `Status : Operational / Up (SR-MPLS & EVPN-VPWS-101 Active)\\n` +
           `Lo0    : ${{d.lo0}} | SRGB SID: ${{d.srgb}} | RD: ${{d.rd}}\\n\\n` +
-          `* 실제 장비(10.132.68.x)의 실시간 CLI 실행은 로컬 사내망에서 topology_server.py 구동 시 자동 연동됩니다.`
+          `* 실제 장비(10.132.68.x)의 실시간 CLI 실행은 로컬 사내망에서 access_device.py 구동 시 자동 연동됩니다.`
         );
         const nowStr = new Date().toISOString().replace("T", " ").slice(0, 19);
         metaBox.innerText = `🎬 [Cloud Demo · ${{d.name}}] '${{cmd}}' (${{nowStr}})`;
@@ -309,7 +309,7 @@ def build_cloud_demo_service_html(html_text: str) -> str:
         if (action === "check") {{
           outBox.innerText = `[Cloud Demo — Commit Check: PASS]\\n\\n[show | compare 시뮬레이션 (${{d.name}})]\\n${{diffLines}}\\n\\n* Cloud Demo 모드에서는 실제 장비에 영향을 주지 않고 안전하게 Diff를 시연합니다.`;
         }} else {{
-          outBox.innerText = `[Cloud Demo — Simulated Commit OK]\\n대상 장비: ${{d.name}} (${{d.mgmt}})\\n\\n[적용 미리보기]\\n${{diffLines}}\\n\\n* 실제 장비 반영은 로컬 사내망 백엔드(topology_server.py) 연결 환경에서 수행됩니다.`;
+          outBox.innerText = `[Cloud Demo — Simulated Commit OK]\\n대상 장비: ${{d.name}} (${{d.mgmt}})\\n\\n[적용 미리보기]\\n${{diffLines}}\\n\\n* 실제 장비 반영은 로컬 사내망 백엔드(access_device.py) 연결 환경에서 수행됩니다.`;
         }}
       }};
 
@@ -376,13 +376,13 @@ if page == "🌐 Service Topology 대시보드":
 
     st.caption("💡 장비를 클릭하면 우측 상세 정보 + 클릭 위치에 **Show Command / Configuration** 메뉴가 열립니다. (외부 클라우드 접속 시 실장비 수집 데이터 기반 데모 모드 자동 동작)")
 
-    html_path = BASE_DIR / "Demo-01_SR-MPLS.html"
+    html_path = BASE_DIR / "Service_Topology_대시보드_v1.0.html"
     if html_path.exists():
         raw_html = html_path.read_text(encoding="utf-8")
         demo_html = build_cloud_demo_service_html(raw_html)
         components.html(demo_html, height=820, scrolling=False)
     else:
-        st.error("Demo-01_SR-MPLS.html 파일을 찾을 수 없습니다.")
+        st.error("Service_Topology_대시보드_v1.0.html 파일을 찾을 수 없습니다.")
 
 
 # --- Page 2: Network Topology Studio (Interactive Editor) ---

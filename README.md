@@ -1,4 +1,7 @@
-# Configurator: Network Automation & IP Scheme Engine
+# Demo-01_SR-MPLS · DC Fabric Automation & Interactive Topology Demo
+
+> 🌐 **Live Streamlit Customer Demo**: https://demo-01-sr-mpls.streamlit.app/  
+> 📦 **GitHub Repository**: https://github.com/out8484/Demo-01_SR-MPLS
 
 [한국어 (Korean)](#한국어-korean) | [English](#english)
 
@@ -7,190 +10,122 @@
 ## 한국어 (Korean)
 
 ### 1. 개요 (Overview)
-**Configurator**는 주니퍼 PTX10001-36MR(Junos Evolved) 라우터 패브릭 및 HPE Comware 7 스위치 등 이종 네트워크 장비 환경에서 **토폴로지 자동 감지(LLDP) → 규칙 기반 인터페이스 IP 자동 계산 → Underlay(IS-IS, SR-MPLS) & Overlay(EVPN-iBGP) 라우팅 설정 자동 생성 및 배포**를 수행하는 네트워크 자동화 프레임워크입니다.
+**Demo-01_SR-MPLS**는 주니퍼 **PTX10001-36MR (Junos OS Evolved)** 4대, **QFX5120 CE 스위치** 2대, **HPE FlexFabric 5710** 1대로 구성된 2개 데이터 센터(DC-1 ↔ DC-2) **SR-MPLS Underlay + EVPN-VPWS E-Line** 패브릭의 **자동화 설정 생성·검증 및 고객 시연용 웹 대시보드** 프로젝트입니다.
 
-### 2. 자동화 파이프라인 워크플로우
-
-```mermaid
-flowchart TD
-    Step1["1. Hardware Discovery<br/>(트랜시버 40G/100G 및 케이블 감지)"] --> Step2["2. Topology Discovery<br/>(LLDP Neighbors 수집 및 포트 매핑)"]
-    Step2 --> Step3["3. Interface IP Scheme 생성<br/>(규칙 기반 P2P /30 Subnet 자동 계산)"]
-    Step3 --> Step4["4. Base Interface 배포<br/>(IP, Description, family iso/mpls)"]
-    Step4 --> Step5["5. Underlay 구축<br/>(IS-IS Level 2 wide-metrics & SR-MPLS)"]
-    Step5 --> Step6["6. Overlay 구축<br/>(iBGP Full Mesh with EVPN Signaling)"]
-    Step6 --> Step7["7. End-to-End 검증<br/>(Ping, IS-IS Adjacency, BGP EVPN, SR Label)"]
-```
+* **웹 포털 (Streamlit Cloud)**: 외부 인터넷에서 URL만으로 접속해 고객에게 인터랙티브 토폴로지, Show Command 데모, Config Diff 검토, 자동 설정 생성기, 검증 가이드를 즉시 시연
+* **로컬 실장비 연동 (Live SSH / NETCONF)**: 사내 랩 환경에서 `topology_server.py`를 통해 실제 장비(`10.132.68.171~181`)에 직접 `show` 및 `show | compare` / `commit` 수행
 
 ---
 
-### 3. 인터페이스 IP Addressing Scheme (명명 알고리즘)
+### 2. 핵심 실행 파일 구조 (Python vs HTML 역할)
 
-IP 주소만 보고도 **[양단 장비 번호], [병렬 링크 순번], [로컬 포트]**를 즉시 직관적으로 식별할 수 있는 규칙입니다.
+| 파일명 | 역할 | 용도 |
+| :--- | :--- | :--- |
+| **`Demo-01_SR-MPLS.py`** | **Streamlit 웹 앱 실행 엔진 (메인 포털)** | Streamlit Cloud가 실행하는 본체. 5개 메뉴 포털을 구성하고 아래 HTML 2종을 임베드하며, Cloud Demo 모드 주입·자동 설정 생성기(`src/`)·검증 가이드 연동을 담당 |
+| **`Demo-01_SR-MPLS.html`** | **서비스 토폴로지 대시보드 (화면/UI)** | DC-1(PTX1·2) ↔ DC-2(PTX3·4) 마주보는 SVG 구성도, Underlay/Overlay/E-Line 뷰 전환, 장비 클릭 시 Show/Config 메뉴, 옵틱 BOM, PNG 저장 |
+| **`Network_Topology_Studio_v1.0.html`** | **토폴로지 편집기 & 이웃 격리 뷰 (화면/UI)** | `Demo-01_SR-MPLS.py`의 2번 메뉴에서 사용. 장비 클릭 시 연결된 이웃 장비와 포트만 단독 표시, 웹에서 장비/링크 추가·드래그 편집, 버전 업(`v1.1`/`v2.0`) 저장 |
+| **`topology_server.py`** | **로컬 실장비 브리지 서버 (Python)** | 사내 랩 환경에서 브라우저의 `Show Command` / `Configuration` 요청을 실제 장비(PyEZ NETCONF / Netmiko SSH)로 중계 |
+| **`main.py`** | **CLI 자동화 도구 (Python)** | 터미널에서 IP Scheme 조회, 인벤토리 확인, 라우터별 Junos-EVO 전체 설정 출력 |
 
-#### 📌 서브넷 형식: `100.<Link_Index>.<Router_Pair>.<Host_ID> /30`
+---
 
-$$\text{IP Format: } 100 \,.\, \mathbf{Link\_Index} \,.\, \mathbf{Router\_Pair} \,.\, \mathbf{Host\_ID} \;/\; 30$$
+### 3. 인터페이스 IP Addressing Scheme (규칙 기반 자동 할당)
+
+IP 주소만 보고도 **[양단 장비 번호], [병렬 링크 순번], [로컬 방향]**을 즉시 식별할 수 있는 알고리즘입니다.
+
+* **서브넷 형식**: `100.<Link_Index>.<Router_Pair>.<Host_ID>/30`
 
 | 옥텟 (Octet) | 의미 | 규칙 및 산출 공식 | 예시 |
-|:---|:---|:---|:---|
+| :--- | :--- | :--- | :--- |
 | **1st Octet** | **Fabric Prefix** | 패브릭 내부 P2P 고정 대역 | `100` |
-| **2nd Octet** | **Link Index** | 동일 장비 간 병렬 링크 순번 (`1`, `2`, `3`...) | 1번 링크: `1`, 2번 링크: `2` |
-| **3rd Octet** | **Router Pair** | 두 라우터 ID의 조합 (`min(R1, R2) * 10 + max(R1, R2)`) | R1-R2: `12`, R1-R4: `14`, R2-R4: `24` |
-| **4th Octet** | **Host ID** | `/30` 서브넷 내 호스트 할당 (작은 ID: `.1`, 큰 ID: `.2`) | R1 측: `.1`, R2 측: `.2` |
+| **2nd Octet** | **Link Index** | 동일 장비 간 병렬 링크 순번 (`1`, `2`, ...) | 1번 링크: `1`, 2번 링크: `2` |
+| **3rd Octet** | **Router Pair** | `min(R1, R2) * 10 + max(R1, R2)` | R1-R2: `12`, R1-R4: `14`, R2-R4: `24` |
+| **4th Octet** | **Host ID** | 작은 Router ID: `.1`, 큰 Router ID: `.2` | R1 측: `.1`, R2 측: `.2` |
 
----
+### 4. 루프백 및 SR-MPLS 라우팅 파라미터
 
-### 4. 루프백 및 라우팅 파라미터 체계
+| 파라미터 | 명명 규칙 | PT10K-1 | PT10K-2 | PT10K-3 | PT10K-4 |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **Loopback0 / BGP RID** | `1.0.0.<ID>/32` | `1.0.0.1/32` | `1.0.0.2/32` | `1.0.0.3/32` | `1.0.0.4/32` |
+| **ISO NET (IS-IS)** | `49.0000.0010.0000.000<ID>.00` | `...0001.00` | `...0002.00` | `...0003.00` | `...0004.00` |
+| **SRGB Base / Range** | `580000` / `10000` | 동일 | 동일 | 동일 | 동일 |
+| **SR-MPLS Node Label** | `580000 + <ID>` | **`580001`** | **`580002`** | **`580003`** | **`580004`** |
+| **EVPN-VPWS RD (101)** | `1.0.0.<ID>:101` | `1.0.0.1:101` | - | `1.0.0.3:101` | - |
 
-| 파라미터 | 명명 규칙 (Scheme) | Router 1 | Router 2 | Router 3 | Router 4 |
-|:---|:---|:---:|:---:|:---:|:---:|
-| **Loopback IPv4** | `1.0.0.<RouterID>/32` | `1.0.0.1/32` | `1.0.0.2/32` | `1.0.0.3/32` | `1.0.0.4/32` |
-| **BGP Router-ID** | Loopback IPv4와 동일 | `1.0.0.1` | `1.0.0.2` | `1.0.0.3` | `1.0.0.4` |
-| **ISO NET (IS-IS)**| `49.0000.0010.0000.000<ID>.00` | `...0001.00` | `...0002.00` | `...0003.00` | `...0004.00` |
-| **SRGB Base / Range**| `start-label 580000`, `range 10000` | 동일 | 동일 | 동일 | 동일 |
-| **Node Segment Index**| `<RouterID>` | **1** | **2** | **3** | **4** |
-| **실제 SR MPLS Label**| `580000 + NodeIndex` | **`580001`** | **`580002`** | **`580003`** | **`580004`** |
+> 🗺️ **전체 마주보는 토폴로지 다이어그램, 16개 물리 링크 포트/IP 매핑표 및 E-Line 검증 상세는 [TOPOLOGY.md](./TOPOLOGY.md)를 참조하세요.**  
+> 📜 **버전 변경 이력은 [VERSIONS.md](./VERSIONS.md)를 참조하세요.**
 
 ---
 
 ### 5. 프로젝트 디렉터리 구조
 
 ```text
-Configurator/
-├── README.md                   # 프로젝트 문서 (한글/영문)
-├── TOPOLOGY.md                 # 네트워크 다이어그램 및 IP/포트 상세 토폴로지
-├── requirements.txt            # 파이썬 의존성 패키지 목록
-├── main.py                     # CLI 엔트리포인트
+Demo-01_SR-MPLS/
+├── Demo-01_SR-MPLS.py                 # Streamlit 웹 포털 메인 엔트리포인트
+├── Demo-01_SR-MPLS.html               # 마주보는 PTX 서비스 토폴로지 대시보드 (Show/Config UI)
+├── Network_Topology_Studio_v1.0.html  # 웹 기반 토폴로지 편집기 & 이웃 격리 뷰
+├── topology_server.py                 # 로컬 실장비 SSH/NETCONF 실시간 중계 서버
+├── main.py                            # CLI 설정 생성 및 IP Scheme 출력 도구
+├── README.md                          # 프로젝트 가이드 문서
+├── TOPOLOGY.md                        # 물리/논리 토폴로지 & 포트/IP/E-Line 상세표
+├── VERSIONS.md                        # Semantic Versioning 변경 이력
+├── requirements.txt                   # Streamlit Community Cloud 런타임 패키지
+├── requirements-lab.txt               # 로컬 실장비 SSH/NETCONF 자동화 전체 패키지
+├── .env.example                       # 로컬 장비 비밀번호 환경변수 예시 (.env는 Git 제외)
+├── .streamlit/
+│   └── config.toml                    # Streamlit 다크 테마 설정
 ├── inventory/
-│   └── devices.yaml            # 장비 접속 프로파일 및 인벤토리
-├── templates/                  # Jinja2 Junos 설정 템플릿
-│   ├── base_interface.j2       # P2P IP, ISO, MPLS
-│   ├── underlay_isis_sr.j2     # IS-IS Level-2 & SR-MPLS
-│   └── overlay_evpn.j2         # iBGP Full Mesh with EVPN
+│   └── devices.yaml                   # 7대 장비 인벤토리 (비밀번호 미포함)
+├── service_check/
+│   └── eline-svc-check.txt            # E-Line Control/Data Plane 단계별 점검 가이드
+├── templates/                         # Jinja2 Junos-EVO 설정 템플릿
+│   ├── base_interface.j2
+│   ├── underlay_isis_sr.j2
+│   └── overlay_evpn.j2
 └── src/
-    ├── models.py               # Pydantic 데이터 모델
-    ├── ip_calculator.py        # IP Scheme 및 식별자 자동 계산기
-    ├── connector.py            # PyEZ / Netmiko 멀티 OS 접속 모듈
-    ├── discovery.py            # LLDP 토폴로지 파서
-    └── generator.py            # Jinja2 설정 생성 엔진
+    ├── ip_calculator.py               # 규칙 기반 IP/SR-MPLS 파라미터 계산기
+    ├── generator.py                   # Jinja2 설정 생성 엔진
+    ├── connector.py                   # PyEZ NETCONF / Netmiko SSH 멀티 OS 커넥터
+    ├── discovery.py                   # LLDP 토폴로지 파서
+    └── models.py                      # Pydantic 데이터 모델
 ```
-
-> 🌐 **전체 네트워크 다이어그램 및 포트/IP 매핑 상세는 [TOPOLOGY.md](file:///Users/shkim/Library/CloudStorage/GoogleDrive-out8484@gmail.com/내%20드라이브/31.%20AutoBot/Configurator/TOPOLOGY.md)를 참조하세요.**
 
 ---
 
-### 6. 설치 및 사용 방법
+### 6. 실행 방법
 
-#### 1) 의존성 설치
+#### A. 외부 데모 접속 (설치 불필요)
+* 브라우저에서 바로 접속: https://demo-01-sr-mpls.streamlit.app/
+
+#### B. 로컬 Streamlit 실행
 ```bash
 pip install -r requirements.txt
+streamlit run Demo-01_SR-MPLS.py
 ```
 
-#### 2) CLI 명령어
+#### C. 로컬 실장비 Live SSH / NETCONF 연동
 ```bash
-# IP Scheme 및 라우팅 파라미터 매핑 출력
+pip install -r requirements-lab.txt
+cp .env.example .env   # .env 파일에 DEVICE_PASSWORD 설정 (Git에 올라가지 않음)
+python3 topology_server.py
+# 브라우저 접속: http://127.0.0.1:8080/Demo-01_SR-MPLS.html
+```
+
+#### D. CLI 설정 생성
+```bash
 python3 main.py ip-scheme
-
-# 인벤토리 장비 목록 확인
 python3 main.py inventory
-
-# 특정 라우터(예: Router 1)의 전체 Junos 설정 자동 생성 및 출력
 python3 main.py generate 1
 ```
 
----
 ---
 
 ## English
 
-### 1. Overview
-**Configurator** is a network automation framework designed for heterogeneous network infrastructures featuring Juniper PTX10001-36MR (Junos OS Evolved) routers and HPE Comware 7 switches. It automates the end-to-end workflow: **LLDP Topology Discovery → Algorithmic P2P IP Scheme Calculation → Underlay (IS-IS & SR-MPLS) and Overlay (EVPN-iBGP) Configuration Generation and Deployment**.
+### Overview
+**Demo-01_SR-MPLS** is an interactive network topology demo portal and automation toolkit for a dual-DC (**DC-1 ↔ DC-2**) **SR-MPLS Underlay + EVPN-VPWS E-Line** fabric built on 4 × Juniper PTX10001-36MR routers, 2 × QFX5120 CE switches, and 1 × HPE FlexFabric 5710 switch.
 
-### 2. Automation Pipeline
-
-```mermaid
-flowchart TD
-    Step1["1. Hardware Discovery<br/>(Transceivers 40G/100G & Cable Verification)"] --> Step2["2. Topology Discovery<br/>(LLDP Neighbors Gathering & Port Mapping)"]
-    Step2 --> Step3["3. Interface IP Scheme Calculation<br/>(Deterministic Rule-based P2P /30 Subnets)"]
-    Step3 --> Step4["4. Base Interface Deployment<br/>(IP, Description, family iso/mpls)"]
-    Step4 --> Step5["5. Underlay Deployment<br/>(IS-IS Level 2 wide-metrics & SR-MPLS)"]
-    Step5 --> Step6["6. Overlay Deployment<br/>(iBGP Full Mesh with EVPN Signaling)"]
-    Step6 --> Step7["7. End-to-End Verification<br/>(Ping, IS-IS Adjacency, BGP EVPN, SR Labels)"]
-```
-
----
-
-### 3. Deterministic Interface IP Addressing Scheme
-
-A rule-based P2P addressing scheme that enables network engineers to instantly identify **[Router Pair], [Parallel Link Index], and [Port Direction]** directly from any interface IP address.
-
-#### 📌 Subnet Format: `100.<Link_Index>.<Router_Pair>.<Host_ID> /30`
-
-$$\text{IP Format: } 100 \,.\, \mathbf{Link\_Index} \,.\, \mathbf{Router\_Pair} \,.\, \mathbf{Host\_ID} \;/\; 30$$
-
-| Octet | Significance | Formula / Rule | Example |
-|:---|:---|:---|:---|
-| **1st Octet** | **Fabric Prefix** | Fixed fabric internal P2P prefix | `100` |
-| **2nd Octet** | **Link Index** | Parallel link sequence between two devices (`1`, `2`...) | Link 1: `1`, Link 2: `2` |
-| **3rd Octet** | **Router Pair** | Combined router IDs: `min(R1, R2) * 10 + max(R1, R2)` | R1-R2: `12`, R1-R4: `14`, R2-R4: `24` |
-| **4th Octet** | **Host ID** | Host allocation in `/30` (Lower ID: `.1`, Higher ID: `.2`) | R1 port: `.1`, R2 port: `.2` |
-
----
-
-### 4. Loopback and Routing Identifiers Scheme
-
-| Identifier | Naming Scheme | Router 1 | Router 2 | Router 3 | Router 4 |
-|:---|:---|:---:|:---:|:---:|:---:|
-| **Loopback IPv4** | `1.0.0.<RouterID>/32` | `1.0.0.1/32` | `1.0.0.2/32` | `1.0.0.3/32` | `1.0.0.4/32` |
-| **BGP Router-ID** | Identical to Loopback IPv4 | `1.0.0.1` | `1.0.0.2` | `1.0.0.3` | `1.0.0.4` |
-| **ISO NET (IS-IS)**| `49.0000.0010.0000.000<ID>.00` | `...0001.00` | `...0002.00` | `...0003.00` | `...0004.00` |
-| **SRGB Base / Range**| `start-label 580000`, `range 10000` | Same | Same | Same | Same |
-| **Node Segment Index**| `<RouterID>` | **1** | **2** | **3** | **4** |
-| **Effective SR Label**| `580000 + NodeIndex` | **`580001`** | **`580002`** | **`580003`** | **`580004`** |
-
----
-
-### 5. Project Directory Structure
-
-```text
-Configurator/
-├── README.md                   # Project Documentation (Bilingual)
-├── TOPOLOGY.md                 # Network Diagram, Port Names & IP Addressing Topology
-├── requirements.txt            # Python Dependencies
-├── main.py                     # CLI Entry Point
-├── inventory/
-│   └── devices.yaml            # Device Profiles & Management Credentials
-├── templates/                  # Jinja2 Configuration Templates
-│   ├── base_interface.j2       # P2P IPs, Descriptions, ISO, MPLS
-│   ├── underlay_isis_sr.j2     # IS-IS Level-2 & SR-MPLS (SRGB/Node-SID)
-│   └── overlay_evpn.j2         # iBGP Full Mesh with EVPN Signaling
-└── src/
-    ├── models.py               # Pydantic Schemas
-    ├── ip_calculator.py        # IP Scheme & Identifier Engine
-    ├── connector.py            # Multi-NOS Connector (PyEZ NETCONF / Netmiko SSH)
-    ├── discovery.py            # LLDP Topology Parser
-    └── generator.py            # Jinja2 Configuration Generator
-```
-
-> 🌐 **For full network diagrams and detailed port/IP mappings, see [TOPOLOGY.md](file:///Users/shkim/Library/CloudStorage/GoogleDrive-out8484@gmail.com/내%20드라이브/31.%20AutoBot/Configurator/TOPOLOGY.md).**
-
----
-
-### 6. Installation & Usage
-
-#### 1) Install Dependencies
-```bash
-pip install -r requirements.txt
-```
-
-#### 2) CLI Commands
-```bash
-# Display calculated IP Scheme and routing parameters table
-python3 main.py ip-scheme
-
-# List inventory devices
-python3 main.py inventory
-
-# Generate full Junos configuration for a specific router (e.g. Router 1)
-python3 main.py generate 1
-```
+* **Live Demo Portal**: https://demo-01-sr-mpls.streamlit.app/
+* **Entry Point (`Demo-01_SR-MPLS.py`)**: Streamlit web application embedding `Demo-01_SR-MPLS.html` (with built-in Cloud Demo CLI/Diff responses), `Network_Topology_Studio_v1.0.html` (visual editor & neighbor isolation), E-Line verification guide, and live Jinja2 config generator.
+* **Local Live Lab Mode (`topology_server.py`)**: Bridges browser `Show Command` and `Configuration` (`show | compare` / `commit`) requests directly to lab devices over NETCONF (PyEZ) / SSH (Netmiko) using `DEVICE_PASSWORD` from a gitignored `.env` file.
+* See [TOPOLOGY.md](./TOPOLOGY.md) for the full face-to-face topology and addressing tables, and [VERSIONS.md](./VERSIONS.md) for revision history.

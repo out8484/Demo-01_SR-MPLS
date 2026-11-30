@@ -16,3 +16,4 @@
 | 2026-11-30 10:26:00 | `devices.yaml`, `service check/` | **v1.0** | `MINOR` | 중복·구버전 파일 제거 (루트 `devices.yaml` 및 공백 폴더 `service check/` 삭제) |
 | 2026-11-30 10:31:00 | `README.md`, `TOPOLOGY.md`, `VERSIONS.md` | **v1.0** | `MINOR` | 최신 리포지터리 구조, Streamlit 공개 URL, Python/HTML 역할 설명 및 마주보는 Mermaid 토폴로지 문서 일괄 업데이트 |
 | 2026-11-30 10:39:00 | `Service_Topology_대시보드_v1.0.html`, `access_device.py` | **v1.0** | `MINOR` | 직관적 역할 구분을 위해 파일명 변경 (`Demo-01_SR-MPLS.html` → `Service_Topology_대시보드_v1.0.html`, `topology_server.py` → `access_device.py`) 및 문서·코드 참조 일괄 반영 |
+| 2026-11-30 11:13:00 | `Demo-01_SR-MPLS_v1.0.html`, `Demo-01_SR-MPLS.py` | **v1.0** | `MAJOR` | 분리되어 있던 대시보드(`Service_Topology_대시보드_v1.0.html`)와 편집기(`Network_Topology_Studio_v1.0.html`)를 단일 통합 파일 **`Demo-01_SR-MPLS_v1.0.html`**로 병합 (상단 대시보드 ↔ 편집·이웃격리 모드 전환) |

@@ -1,7 +1,7 @@
 # Network Topology & Addressing Architecture (`Demo-01_SR-MPLS`)
 
 > 🌐 **Live Interactive Demo**: https://demo-01-sr-mpls.streamlit.app/  
-> 🖥️ **Dashboard UI**: [Service_Topology_대시보드_v1.0.html](./Service_Topology_%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C_v1.0.html) | **Visual Editor**: [Network_Topology_Studio_v1.0.html](./Network_Topology_Studio_v1.0.html) | **Device Access Server**: [access_device.py](./access_device.py) | **Verification Guide**: [service_check/eline-svc-check.txt](./service_check/eline-svc-check.txt)
+> 🖥️ **Unified Topology UI**: [Demo-01_SR-MPLS_v1.0.html](./Demo-01_SR-MPLS_v1.0.html) | **Device Access Server**: [access_device.py](./access_device.py) | **Verification Guide**: [service_check/eline-svc-check.txt](./service_check/eline-svc-check.txt)
 
 이 문서는 **주니퍼 PTX10001-36MR 라우터 패브릭(4대)**, **HPE FlexFabric 5710 스위치(1대)**, 그리고 **QFX5120 CE 스위치(2대)**로 구성된 2개 데이터 센터(DC-1, DC-2)의 **PTX 1·2 ↔ PTX 3·4 마주보는 물리/논리 토폴로지**, 인터페이스 포트명, IP 주소 체계 및 **EVPN-VPWS E-Line** 서비스 설계를 정리한 문서입니다.
 

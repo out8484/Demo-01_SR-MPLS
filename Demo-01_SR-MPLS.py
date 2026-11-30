@@ -2,11 +2,10 @@
 Demo-01_SR-MPLS · DC Fabric & EVPN-VPWS E-Line Interactive Demo Portal
 ======================================================================
 Streamlit web application showcasing:
-  1. Service_Topology_대시보드_v1.0.html (Face-to-Face PTX Dashboard + Demo/Live CLI & Config)
-  2. Network_Topology_Studio_v1.0.html (Interactive Topology Editor & Neighbor Isolation)
-  3. E-Line (EVPN-VPWS over SR-MPLS) Control/Data Plane Verification Guide
-  4. Automated SR-MPLS / EVPN Configuration Generator (IP Calculator + Jinja2)
-  5. Device Inventory, Topology Docs & Semantic Version History
+  1. Demo-01_SR-MPLS_v1.0.html (Unified Face-to-Face PTX Dashboard + Studio Editor + Demo/Live CLI)
+  2. E-Line (EVPN-VPWS over SR-MPLS) Control/Data Plane Verification Guide
+  3. Automated SR-MPLS / EVPN Configuration Generator (IP Calculator + Jinja2)
+  4. Device Inventory, Topology Docs & Semantic Version History
 """
 
 from pathlib import Path
@@ -279,15 +278,15 @@ def build_cloud_demo_service_html(html_text: str) -> str:
 
       window.executeShowCommand = async function() {{
         if (backendOnline) return origShow();
-        const d = DEVICES[contextNodeId || selectedNodeId];
+        const d = getNode(contextNodeId || selectedNodeId);
         const cmd = document.getElementById("show-cmd-input").value.trim();
         if (!d || !cmd) return;
         setDemoPill();
         const outBox = document.getElementById("show-terminal-output");
         const metaBox = document.getElementById("show-output-meta");
-        const devDb = DEMO_DB[d.hostname] || DEMO_DB["PT10K-36MR-1"];
+        const devDb = DEMO_DB[d.hostname || d.name] || DEMO_DB["PT10K-36MR-1"];
         const matched = devDb[cmd] || (
-          `[Cloud Demo Output — ${{d.name}} (${{d.mgmt}})]\\n` +
+          `[Cloud Demo Output — ${{d.name}} (${{d.mgmt || '-'}})]\\n` +
           `Command: ${{cmd}}\\n` +
           `Status : Operational / Up (SR-MPLS & EVPN-VPWS-101 Active)\\n` +
           `Lo0    : ${{d.lo0}} | SRGB SID: ${{d.srgb}} | RD: ${{d.rd}}\\n\\n` +
@@ -300,7 +299,7 @@ def build_cloud_demo_service_html(html_text: str) -> str:
 
       window.executeConfigAction = async function(action) {{
         if (backendOnline) return origCfg(action);
-        const d = DEVICES[contextNodeId || selectedNodeId];
+        const d = getNode(contextNodeId || selectedNodeId);
         const commands = document.getElementById("cfg-commands-input").value.trim();
         if (!d || !commands) {{ alert("설정 명령어를 입력해 주세요."); return; }}
         setDemoPill();
@@ -355,8 +354,7 @@ st.markdown(
 page = st.radio(
     "메뉴 선택",
     [
-        "🌐 Service Topology 대시보드",
-        "✏️ Network Topology Studio (편집기)",
+        "🌐 통합 토폴로지 대시보드 & 편집기",
         "⚡ E-Line 서비스 검증 가이드",
         "⚙️ SR-MPLS 자동화 설정 생성기",
         "📋 장비 인벤토리 & 버전 이력",
@@ -366,33 +364,23 @@ page = st.radio(
 )
 
 
-# --- Page 1: Service Topology Dashboard ---
-if page == "🌐 Service Topology 대시보드":
+# --- Page 1: Unified Topology Dashboard & Studio Editor ---
+if page == "🌐 통합 토폴로지 대시보드 & 편집기":
     c1, c2, c3, c4 = st.columns(4)
     c1.markdown('<div class="kpi-box"><div class="kpi-label">DCI Core Routers</div><div class="kpi-val">4 × PTX10001-36MR</div></div>', unsafe_allow_html=True)
     c2.markdown('<div class="kpi-box"><div class="kpi-label">Customer Edge / ToR</div><div class="kpi-val">2 × QFX5120 · 1 × HPE</div></div>', unsafe_allow_html=True)
     c3.markdown('<div class="kpi-box"><div class="kpi-label">Active E-Line Service</div><div class="kpi-val" style="color:#c084fc;">EVPN-VPWS-101</div></div>', unsafe_allow_html=True)
     c4.markdown('<div class="kpi-box"><div class="kpi-label">End-to-End Ping</div><div class="kpi-val" style="color:#34d399;">0.0% Loss (7.3ms)</div></div>', unsafe_allow_html=True)
 
-    st.caption("💡 장비를 클릭하면 우측 상세 정보 + 클릭 위치에 **Show Command / Configuration** 메뉴가 열립니다. (외부 클라우드 접속 시 실장비 수집 데이터 기반 데모 모드 자동 동작)")
+    st.caption("💡 상단 스위치로 **👁️ 서비스 대시보드(Show/Config · 옵틱 BOM)**와 **✏️ 편집·이웃격리(장비/링크 추가 · 드래그 · 이웃만 보기)** 모드를 자유롭게 전환할 수 있습니다.")
 
-    html_path = BASE_DIR / "Service_Topology_대시보드_v1.0.html"
+    html_path = BASE_DIR / "Demo-01_SR-MPLS_v1.0.html"
     if html_path.exists():
         raw_html = html_path.read_text(encoding="utf-8")
         demo_html = build_cloud_demo_service_html(raw_html)
-        components.html(demo_html, height=820, scrolling=False)
+        components.html(demo_html, height=840, scrolling=False)
     else:
-        st.error("Service_Topology_대시보드_v1.0.html 파일을 찾을 수 없습니다.")
-
-
-# --- Page 2: Network Topology Studio (Interactive Editor) ---
-elif page == "✏️ Network Topology Studio (편집기)":
-    st.caption("💡 장비를 클릭하면 연결된 이웃 장비와 인터페이스만 격리 표시됩니다. 상단 버튼으로 장비/링크 추가, 드래그 이동, 버전 업 저장(v1.1 / v2.0), PNG/JSON 내보내기가 가능합니다.")
-    studio_path = BASE_DIR / "Network_Topology_Studio_v1.0.html"
-    if studio_path.exists():
-        components.html(studio_path.read_text(encoding="utf-8"), height=840, scrolling=False)
-    else:
-        st.error("Network_Topology_Studio_v1.0.html 파일을 찾을 수 없습니다.")
+        st.error("Demo-01_SR-MPLS_v1.0.html 파일을 찾을 수 없습니다.")
 
 
 # --- Page 3: E-Line Service Verification Guide ---

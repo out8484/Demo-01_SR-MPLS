@@ -21,11 +21,10 @@
 
 | 파일명 | 역할 | 용도 |
 | :--- | :--- | :--- |
-| **`Demo-01_SR-MPLS.py`** | **Streamlit 웹 앱 실행 엔진 (메인 포털)** | Streamlit Cloud가 실행하는 본체. 5개 메뉴 포털을 구성하고 아래 HTML 2종을 임베드하며, Cloud Demo 모드 주입·자동 설정 생성기(`src/`)·검증 가이드 연동을 담당 |
-| **`Service_Topology_대시보드_v1.0.html`** | **서비스 토폴로지 대시보드 (화면/UI)** | DC-1(PTX1·2) ↔ DC-2(PTX3·4) 마주보는 SVG 구성도, Underlay/Overlay/E-Line 뷰 전환, 장비 클릭 시 Show/Config 메뉴, 옵틱 BOM, PNG 저장 |
-| **`Network_Topology_Studio_v1.0.html`** | **토폴로지 편집기 & 이웃 격리 뷰 (화면/UI)** | `Demo-01_SR-MPLS.py`의 2번 메뉴에서 사용. 장비 클릭 시 연결된 이웃 장비와 포트만 단독 표시, 웹에서 장비/링크 추가·드래그 편집, 버전 업(`v1.1`/`v2.0`) 저장 |
+| **`Demo-01_SR-MPLS.py`** | **Streamlit 웹 앱 실행 엔진 (메인 포털)** | Streamlit Cloud가 실행하는 본체. 4개 메뉴 포털을 구성하고 통합 HTML을 임베드하며, Cloud Demo 모드 주입·자동 설정 생성기(`src/`)·검증 가이드 연동을 담당 |
+| **`Demo-01_SR-MPLS_v1.0.html`** | **통합 토폴로지 대시보드 & 편집 스튜디오 (화면/UI)** | 하나의 HTML 안에서 **👁️ 서비스 대시보드**(Underlay/Overlay/E-Line, Show/Config 클릭 메뉴, 옵틱 BOM)와 **✏️ 편집·이웃격리 모드**(장비/링크 추가·드래그, 이웃만 격리 표시, JSON/PNG/버전 업 저장)를 스위치로 전환 |
 | **`access_device.py`** | **로컬 실장비 브리지 서버 (Python)** | 사내 랩 환경에서 브라우저의 `Show Command` / `Configuration` 요청을 실제 장비(PyEZ NETCONF / Netmiko SSH)로 중계 |
-| **`main.py`** | **CLI 자동화 도구 (Python)** | 터미널에서 IP Scheme 조회, 인벤토리 확인, 라우터별 Junos-EVO 전체 설정 출력 |
+| **`main.py`** | **CLI 자동화 도구 (Python)** | 웹 브라우저 없이 터미널에서 IP Scheme 조회, 인벤토리 확인, 라우터별 Junos-EVO 전체 설정 출력 |
 
 ---
 
@@ -62,9 +61,8 @@ IP 주소만 보고도 **[양단 장비 번호], [병렬 링크 순번], [로컬
 ```text
 Demo-01_SR-MPLS/
 ├── Demo-01_SR-MPLS.py                 # Streamlit 웹 포털 메인 엔트리포인트
-├── Service_Topology_대시보드_v1.0.html               # 마주보는 PTX 서비스 토폴로지 대시보드 (Show/Config UI)
-├── Network_Topology_Studio_v1.0.html  # 웹 기반 토폴로지 편집기 & 이웃 격리 뷰
-├── access_device.py                 # 로컬 실장비 SSH/NETCONF 실시간 중계 서버
+├── Demo-01_SR-MPLS_v1.0.html          # 통합 서비스 대시보드 & 토폴로지 편집 스튜디오
+├── access_device.py                   # 로컬 실장비 SSH/NETCONF 실시간 중계 서버
 ├── main.py                            # CLI 설정 생성 및 IP Scheme 출력 도구
 ├── README.md                          # 프로젝트 가이드 문서
 ├── TOPOLOGY.md                        # 물리/논리 토폴로지 & 포트/IP/E-Line 상세표
@@ -108,7 +106,7 @@ streamlit run Demo-01_SR-MPLS.py
 pip install -r requirements-lab.txt
 cp .env.example .env   # .env 파일에 DEVICE_PASSWORD 설정 (Git에 올라가지 않음)
 python3 access_device.py
-# 브라우저 접속: http://127.0.0.1:8080/Service_Topology_대시보드_v1.0.html
+# 브라우저 접속: http://127.0.0.1:8080/Demo-01_SR-MPLS_v1.0.html
 ```
 
 #### D. CLI 설정 생성
@@ -126,6 +124,6 @@ python3 main.py generate 1
 **Demo-01_SR-MPLS** is an interactive network topology demo portal and automation toolkit for a dual-DC (**DC-1 ↔ DC-2**) **SR-MPLS Underlay + EVPN-VPWS E-Line** fabric built on 4 × Juniper PTX10001-36MR routers, 2 × QFX5120 CE switches, and 1 × HPE FlexFabric 5710 switch.
 
 * **Live Demo Portal**: https://demo-01-sr-mpls.streamlit.app/
-* **Entry Point (`Demo-01_SR-MPLS.py`)**: Streamlit web application embedding `Service_Topology_대시보드_v1.0.html` (with built-in Cloud Demo CLI/Diff responses), `Network_Topology_Studio_v1.0.html` (visual editor & neighbor isolation), E-Line verification guide, and live Jinja2 config generator.
+* **Entry Point (`Demo-01_SR-MPLS.py`)**: Streamlit web application embedding unified `Demo-01_SR-MPLS_v1.0.html` (Dashboard + Show/Config + Visual Editor + Neighbor Isolation), E-Line verification guide, and live Jinja2 config generator.
 * **Local Live Lab Mode (`access_device.py`)**: Bridges browser `Show Command` and `Configuration` (`show | compare` / `commit`) requests directly to lab devices over NETCONF (PyEZ) / SSH (Netmiko) using `DEVICE_PASSWORD` from a gitignored `.env` file.
 * See [TOPOLOGY.md](./TOPOLOGY.md) for the full face-to-face topology and addressing tables, and [VERSIONS.md](./VERSIONS.md) for revision history.

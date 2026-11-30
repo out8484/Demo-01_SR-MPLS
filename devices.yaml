@@ -1,0 +1,58 @@
+# inventory/devices.yaml
+
+defaults:
+  gateway: 10.132.68.1
+  netmask: 255.255.255.0  # /24
+  credentials:
+    junos_username: "root"
+    comware_username: "jun"
+
+devices:
+  # --- Junos Evolved (PTX10001-36MR Fabric) ---
+  - name: "PT10K-36MR-1"
+    os: "junos-evo"
+    mgmt_ip: "10.132.68.171"
+    mgmt_interface: "re0:mgmt-0"
+    routing_instance: "mgmt_junos"
+    router_id: 1
+    role: "leaf_or_spine"
+
+  - name: "PT10K-36MR-2"
+    os: "junos-evo"
+    mgmt_ip: "10.132.68.172"
+    mgmt_interface: "re0:mgmt-0"
+    routing_instance: "mgmt_junos"
+    router_id: 2
+    role: "leaf_or_spine"
+
+  - name: "PT10K-36MR-3"
+    os: "junos-evo"
+    mgmt_ip: "10.132.68.173"
+    mgmt_interface: "re0:mgmt-0"
+    routing_instance: "mgmt_junos"
+    router_id: 3
+    role: "leaf_or_spine"
+
+  - name: "PT10K-36MR-4"
+    os: "junos-evo"
+    mgmt_ip: "10.132.68.174"
+    mgmt_interface: "re0:mgmt-0"
+    routing_instance: "mgmt_junos"
+    router_id: 4
+    role: "leaf_or_spine"
+
+  # --- Junos Classic (예: QFX/MX) ---
+  - name: "JUNOS-CLASSIC-01"
+    os: "junos"
+    mgmt_ip: "10.132.68.175"
+    mgmt_interface: "em0"
+    routing_instance: "mgmt_junos"
+    router_id: 5
+
+  # --- Comware (예: H3C Switch) ---
+  - name: "COMWARE-SW-01"
+    os: "comware"
+    mgmt_ip: "10.132.68.181"
+    mgmt_interface: "M-GigabitEthernet0/0/0"
+    routing_instance: "MGMT"
+    router_id: 6

@@ -1,0 +1,14 @@
+# -------------------------------------------------------------
+# Underlay Routing: IS-IS Level-2 & Segment Routing (SR-MPLS)
+# -------------------------------------------------------------
+
+set protocols isis level 2 wide-metrics-only
+set protocols isis interface lo0.0 passive
+
+{% for link in links %}
+set protocols isis interface {{ link.local_port }}.0 point-to-point
+{% endfor %}
+
+# Segment Routing Global Block (SRGB) & Node Segment Index
+set protocols isis source-packet-routing srgb start-label {{ srgb_start | default(580000) }} index-range {{ srgb_range | default(10000) }}
+set protocols isis source-packet-routing node-segment ipv4-index {{ router.sr_node_index }}

@@ -1,0 +1,11 @@
+# -------------------------------------------------------------
+# Overlay Routing: iBGP Full Mesh with EVPN Signaling
+# -------------------------------------------------------------
+
+set protocols bgp group IBGP-EVPN type internal
+set protocols bgp group IBGP-EVPN local-address {{ router.bgp_router_id }}
+set protocols bgp group IBGP-EVPN family evpn signaling
+
+{% for peer in peers %}
+set protocols bgp group IBGP-EVPN neighbor {{ peer.bgp_router_id }}
+{% endfor %}

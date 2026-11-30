@@ -1,0 +1,26 @@
+# -------------------------------------------------------------
+# Base Interface Configuration (Loopback & P2P Data Interfaces)
+# -------------------------------------------------------------
+
+# 1. Router ID & Autonomous System
+set routing-options router-id {{ router.bgp_router_id }}
+set routing-options autonomous-system {{ autonomous_system | default(65000) }}
+
+# 2. Loopback Interface (IPv4 & ISO NET)
+set interfaces lo0 unit 0 family inet address {{ router.loopback_ip }}
+set interfaces lo0 unit 0 family iso address {{ router.iso_net }}
+
+# 3. Data Interfaces
+{% for link in links %}
+set interfaces {{ link.local_port }} description "to {{ link.remote_name }} {{ link.remote_port }}"
+set interfaces {{ link.local_port }} unit 0 family inet address {{ link.local_ip }}
+set interfaces {{ link.local_port }} unit 0 family iso
+set interfaces {{ link.local_port }} unit 0 family mpls
+{% endfor %}
+
+# 4. MPLS Protocols
+set protocols mpls label-range static-label-range 1000000 1040000
+set protocols mpls interface lo0.0
+{% for link in links %}
+set protocols mpls interface {{ link.local_port }}.0
+{% endfor %}

@@ -1,0 +1,10 @@
+# Full Local Lab Automation Dependencies (SSH / NETCONF / CLI)
+-r requirements.txt
+junos-eznc>=2.7.1
+netmiko>=4.3.0
+paramiko>=3.4.0
+scrapli>=2024.1.30
+pydantic>=2.6.4
+rich>=13.7.1
+click>=8.1.7
+typer>=0.12.3

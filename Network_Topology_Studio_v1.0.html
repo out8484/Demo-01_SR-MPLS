@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Network_Topology_Studio_v1.0 · DC-1 ↔ DC-2 편집형 토폴로지 & 버전 관리</title>
+  <style>
+    :root {
+      --bg-dark: #0b0f19;
+      --bg-header: #111827;
+      --bg-panel: #161f33;
+      --bg-card: #1e293b;
+      --bg-input: #0f172a;
+      --border-color: #2d3b55;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --cyan: #38bdf8;
+      --purple: #c084fc;
+      --green: #34d399;
+      --amber: #f59e0b;
+      --rose: #fb7185;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    header {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border-color);
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      width: 34px; height: 34px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 13px; color: #fff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+    }
+    .brand-title { font-size: 15px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px; }
+    .brand-subtitle { font-size: 11.5px; color: var(--text-muted); }
+
+    .ver-pill {
+      font-size: 11px; color: var(--cyan);
+      background: rgba(56, 189, 248, 0.15);
+      padding: 2px 8px; border-radius: 5px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-weight: 700; cursor: pointer;
+    }
+    .ver-pill:hover { background: rgba(56, 189, 248, 0.28); }
+    .dirty-badge {
+      display: none; font-size: 10.5px; color: var(--amber);
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 2px 7px; border-radius: 4px; font-weight: 700;
+    }
+    .dirty-badge.visible { display: inline-block; }
+
+    .header-center, .header-actions { display: flex; align-items: center; gap: 7px; }
+
+    .btn {
+      background: var(--bg-card); border: 1px solid var(--border-color);
+      color: var(--text-main); padding: 6px 11px; border-radius: 6px;
+      font-size: 12.5px; font-weight: 500; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s;
+    }
+    .btn:hover { background: #2a374d; border-color: #475569; color: #fff; }
+    .btn-primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-accent { background: #7c3aed; border-color: #a855f7; color: #fff; }
+    .btn-accent:hover { background: #6d28d9; }
+    .btn-success { background: #059669; border-color: #10b981; color: #fff; }
+    .btn-success:hover { background: #047857; }
+    .btn-amber { background: #d97706; border-color: #fbbf24; color: #fff; }
+    .btn-amber:hover { background: #b45309; }
+    .btn-danger { background: #dc2626; border-color: #f87171; color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+    .sub-toolbar {
+      background: #0d1322; border-bottom: 1px solid var(--border-color);
+      height: 42px; padding: 0 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; z-index: 10;
+    }
+    .focus-banner { display: flex; align-items: center; gap: 10px; }
+    .focus-badge {
+      background: rgba(192, 132, 252, 0.2); border: 1px solid var(--purple);
+      color: var(--purple); padding: 2px 8px; border-radius: 4px; font-weight: 600;
+    }
+    .view-toggles { display: flex; align-items: center; gap: 14px; color: var(--text-muted); }
+    .toggle-label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+    .toggle-label input { cursor: pointer; accent-color: var(--cyan); }
+
+    .app-main { flex: 1; display: flex; position: relative; overflow: hidden; }
+    .canvas-container {
+      flex: 1; position: relative;
+      background-color: var(--bg-dark);
+      background-image: radial-gradient(circle, #1e293b 1px, transparent 1px);
+      background-size: 24px 24px;
+      overflow: hidden; cursor: grab;
+    }
+    .canvas-container:active { cursor: grabbing; }
+    #svg-canvas { width: 100%; height: 100%; display: block; }
+
+    .floating-controls {
+      position: absolute; bottom: 20px; left: 20px;
+      background: rgba(22, 31, 51, 0.88); backdrop-filter: blur(8px);
+      border: 1px solid var(--border-color); border-radius: 8px;
+      padding: 4px; display: flex; gap: 4px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); z-index: 15;
+    }
+    .floating-controls .btn { padding: 6px 10px; background: transparent; border: none; }
+    .floating-controls .btn:hover { background: var(--bg-card); }
+
+    .side-panel {
+      width: 380px; background: var(--bg-panel);
+      border-left: 1px solid var(--border-color);
+      display: flex; flex-direction: column; overflow-y: auto; z-index: 15;
+      box-shadow: -4px 0 20px rgba(0, 0, 0, 0.3);
+    }
+    .side-header {
+      padding: 16px; border-bottom: 1px solid var(--border-color);
+      background: rgba(15, 23, 42, 0.6); position: sticky; top: 0; z-index: 2;
+    }
+    .side-title-wrap { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .side-node-title { font-size: 17px; font-weight: 700; color: #fff; }
+    .side-role-badge { font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 600; text-transform: uppercase; }
+    .side-sub { font-size: 12px; color: var(--text-muted); }
+    .side-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; flex: 1; }
+    .card-section {
+      background: var(--bg-card); border: 1px solid var(--border-color);
+      border-radius: 8px; padding: 12px;
+    }
+    .section-title {
+      font-size: 12px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.5px; color: var(--cyan); margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .param-grid { display: grid; grid-template-columns: 100px 1fr; gap: 6px 10px; font-size: 12px; }
+    .param-key { color: var(--text-muted); }
+    .param-val { color: #fff; font-family: monospace; font-weight: 600; word-break: break-all; }
+
+    .neighbor-item {
+      background: #0f172a; border: 1px solid var(--border-color);
+      border-radius: 6px; padding: 10px; margin-bottom: 8px; cursor: pointer; transition: all 0.15s;
+    }
+    .neighbor-item:hover { border-color: var(--cyan); background: #1e293b; }
+    .neighbor-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .neighbor-name { font-weight: 700; font-size: 13px; color: #fff; }
+    .neighbor-speed { font-size: 10px; padding: 1px 6px; border-radius: 3px; font-weight: 600; }
+    .neighbor-ports { display: flex; align-items: center; gap: 6px; font-size: 12px; font-family: monospace; color: var(--cyan); }
+    .neighbor-subnet { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+    .svg-node { cursor: pointer; transition: filter 0.15s, opacity 0.25s; }
+    .svg-node:hover { filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.6)); }
+    .svg-node.selected rect.node-box {
+      stroke: var(--cyan) !important; stroke-width: 3px !important;
+      filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.8));
+    }
+    .svg-node.focused-center rect.node-box {
+      stroke: var(--purple) !important; stroke-width: 3.5px !important;
+      filter: drop-shadow(0 0 16px rgba(192, 132, 252, 0.9));
+    }
+
+    .svg-link { fill: none; transition: stroke 0.2s, stroke-width 0.2s, opacity 0.25s; cursor: pointer; }
+    .svg-link:hover { stroke-width: 4.5px !important; filter: drop-shadow(0 0 6px currentColor); }
+    .svg-link.active-eline { stroke-dasharray: 8 6; animation: dashMove 1.2s linear infinite; }
+    @keyframes dashMove { to { stroke-dashoffset: -28; } }
+
+    .port-label { font-size: 9.5px; font-family: monospace; fill: #cbd5e1; font-weight: 600; pointer-events: none; }
+    .port-label-bg { fill: rgba(15, 23, 42, 0.88); rx: 3px; }
+
+    .dimmed { opacity: 0.12 !important; pointer-events: none; }
+    .isolate-mode .dimmed { display: none !important; }
+
+    .dc-group-box { fill: rgba(30, 41, 59, 0.25); stroke: #334155; stroke-width: 1.5; stroke-dasharray: 6 4; rx: 12px; }
+    .dc-group-title { font-size: 13px; font-weight: 800; fill: #94a3b8; letter-spacing: 0.5px; }
+
+    .help-tooltip {
+      position: absolute; top: 14px; left: 14px;
+      background: rgba(15, 23, 42, 0.84); border: 1px solid #334155;
+      padding: 8px 12px; border-radius: 6px; font-size: 11px; color: #cbd5e1;
+      pointer-events: none; z-index: 10; line-height: 1.45;
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; z-index: 100;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-box {
+      background: var(--bg-panel); border: 1px solid var(--border-color);
+      border-radius: 10px; width: 540px; max-width: 92vw;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6); overflow: hidden; display: flex; flex-direction: column;
+    }
+    .modal-header {
+      padding: 15px 18px; background: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-title { font-size: 15.5px; font-weight: 700; color: #fff; }
+    .modal-close { background: transparent; border: none; color: var(--text-muted); font-size: 20px; cursor: pointer; }
+    .modal-close:hover { color: #fff; }
+    .modal-body { padding: 18px; display: flex; flex-direction: column; gap: 12px; max-height: 70vh; overflow-y: auto; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .form-control {
+      background: var(--bg-input); border: 1px solid var(--border-color);
+      color: #fff; padding: 8px 11px; border-radius: 6px; font-size: 13px; outline: none;
+    }
+    .form-control:focus { border-color: var(--cyan); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .modal-footer {
+      padding: 13px 18px; background: rgba(15, 23, 42, 0.55);
+      border-top: 1px solid var(--border-color);
+      display: flex; justify-content: flex-end; gap: 10px;
+    }
+
+    .ver-hist-row {
+      background: #0f172a; border: 1px solid var(--border-color);
+      border-radius: 8px; padding: 10px 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-left">
+      <div class="brand-icon">NET</div>
+      <div>
+        <div class="brand-title">
+          Network_Topology_Studio
+          <span class="ver-pill" id="header-ver-badge" onclick="openVersionModal()" title="버전 히스토리 및 버전 업 저장">v1.0</span>
+          <span class="dirty-badge" id="dirty-badge">● 변경됨</span>
+        </div>
+        <div class="brand-subtitle">DC-1(PTX1·2) ↔ DC-2(PTX3·4) 마주보는 토폴로지 · 장비 클릭 격리 뷰 &amp; 웹 편집기</div>
+      </div>
+    </div>
+
+    <div class="header-center">
+      <button class="btn btn-primary" onclick="openAddDeviceModal()">➕ 장비 추가</button>
+      <button class="btn btn-accent" onclick="openAddLinkModal()">🔗 링크 연결</button>
+      <button class="btn" onclick="resetFocusView()">👁️ 전체 보기</button>
+      <button class="btn btn-amber" onclick="openVersionModal()">📜 버전 저장 (<span id="btn-ver-label">v1.0</span>)</button>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn" onclick="exportTopologyJson()" title="JSON 백업 저장">💾 JSON</button>
+      <label class="btn" style="cursor: pointer; margin-bottom: 0;">
+        📂 불러오기
+        <input type="file" id="import-json-file" accept=".json" style="display: none;" onchange="importTopologyJson(event)" />
+      </label>
+      <button class="btn btn-success" onclick="exportCanvasPng()">📸 PNG</button>
+    </div>
+  </header>
+
+  <div class="sub-toolbar">
+    <div class="focus-banner">
+      <span style="color: var(--text-muted);">뷰 상태:</span>
+      <span id="focus-status-text" style="color: var(--text-main); font-weight: 600;">전체 패브릭 보기</span>
+      <button class="btn btn-sm" id="btn-clear-focus" style="display: none;" onclick="resetFocusView()">✕ 포커스 해제 (전체 보기)</button>
+    </div>
+
+    <div class="view-toggles">
+      <label class="toggle-label" style="color: var(--cyan); font-weight: 600;">
+        <input type="checkbox" id="toggle-hide-unconnected" checked onchange="toggleHideUnconnected(this.checked)" />
+        <span>비연결 장비 완전 숨김</span>
+      </label>
+      <label class="toggle-label">
+        <input type="checkbox" id="toggle-port-labels" checked onchange="togglePortLabels(this.checked)" />
+        <span>포트/서브넷 라벨</span>
+      </label>
+      <label class="toggle-label">
+        <input type="checkbox" id="toggle-eline-only" onchange="toggleElineHighlight(this.checked)" />
+        <span>E-Line 강조</span>
+      </label>
+      <label class="toggle-label">
+        <input type="checkbox" id="toggle-dc-boxes" checked onchange="toggleDcBoxes(this.checked)" />
+        <span>DC 영역 박스</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="app-main">
+    <div class="canvas-container" id="canvas-container">
+      <div class="help-tooltip">
+        💡 <b>마주보는 PTX 토폴로지:</b> 중앙 코어 구간에서 <b>PT10K-1·2 ↔ PT10K-3·4</b> 연결성을 직관적으로 확인할 수 있습니다.<br/>
+        장비 <b>클릭</b> 시 연결된 이웃만 격리 표시 | <b>드래그</b>로 위치 이동 | <b>링크 클릭</b> 시 포트/서브넷 편집
+      </div>
+
+      <svg id="svg-canvas">
+        <defs>
+          <filter id="glow-purple" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="5" result="blur" />
+            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+          </filter>
+        </defs>
+        <g id="viewport">
+          <g id="layer-dc-boxes"></g>
+          <g id="layer-links"></g>
+          <g id="layer-port-labels"></g>
+          <g id="layer-nodes"></g>
+        </g>
+      </svg>
+
+      <div class="floating-controls">
+        <button class="btn btn-sm" onclick="zoomIn()" title="확대">➕</button>
+        <button class="btn btn-sm" onclick="zoomOut()" title="축소">➖</button>
+        <button class="btn btn-sm" onclick="resetZoom()" title="화면 맞춤">⛶ 맞춤</button>
+        <button class="btn btn-sm" onclick="resetDefaultLayout()" title="초기 마주보는 배치로 복원">↺ 초기 배치</button>
+      </div>
+    </div>
+
+    <aside class="side-panel">
+      <div class="side-header">
+        <div class="side-title-wrap">
+          <div class="side-node-title" id="side-node-name">장비를 선택하세요</div>
+          <span class="side-role-badge" id="side-role-badge" style="background: #334155; color: #94a3b8;">SELECT</span>
+        </div>
+        <div class="side-sub" id="side-node-desc">장비를 클릭하면 직접 연결된 이웃 장비와 인터페이스가 표시됩니다.</div>
+      </div>
+
+      <div class="side-body">
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-sm btn-primary" id="btn-focus-this" style="flex: 1;" onclick="focusCurrentSelected()">🎯 이 장비 중심 뷰</button>
+          <button class="btn btn-sm" onclick="openEditDeviceModal()">✏️ 편집</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteCurrentDevice()">🗑️ 삭제</button>
+        </div>
+
+        <div class="card-section">
+          <div class="section-title"><span>시스템 및 식별 정보</span></div>
+          <div class="param-grid">
+            <div class="param-key">관리 IP</div><div class="param-val" id="spec-mgmt">-</div>
+            <div class="param-key">소속 DC</div><div class="param-val" id="spec-dc">-</div>
+            <div class="param-key">기종</div><div class="param-val" id="spec-model">-</div>
+            <div class="param-key">Loopback</div><div class="param-val" id="spec-lo0">-</div>
+            <div class="param-key">BGP RID</div><div class="param-val" id="spec-bgp-id">-</div>
+            <div class="param-key">ISO NET</div><div class="param-val" id="spec-net">-</div>
+            <div class="param-key">SRGB SID</div><div class="param-val" id="spec-srgb">-</div>
+            <div class="param-key">E-Line RD</div><div class="param-val" id="spec-rd">-</div>
+          </div>
+        </div>
+
+        <div class="card-section">
+          <div class="section-title">
+            <span>연결된 이웃 장비 및 인터페이스 (<span id="neighbor-count">0</span>개)</span>
+          </div>
+          <div id="neighbor-list-container"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Modal: Add / Edit Device -->
+  <div class="modal-overlay" id="modal-device">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title" id="modal-device-title">새 네트워크 장비 추가</div>
+        <button class="modal-close" onclick="closeModal('modal-device')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="dev-id" />
+        <div class="form-row">
+          <div class="form-group">
+            <label>호스트명 (Hostname)*</label>
+            <input type="text" id="dev-name" class="form-control" placeholder="예: PT10K-36MR-5" />
+          </div>
+          <div class="form-group">
+            <label>소속 영역 (DC)*</label>
+            <select id="dev-dc" class="form-control">
+              <option value="DC-1">DC-1 (데이터센터 1)</option>
+              <option value="DC-2">DC-2 (데이터센터 2)</option>
+              <option value="WAN">WAN / Core Backbone</option>
+              <option value="EXT">External / 기타</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>장비 역할 (Role)*</label>
+            <select id="dev-role" class="form-control">
+              <option value="SPINE_DCI">DCI Spine Router (PTX)</option>
+              <option value="CE">Customer Edge Switch (QFX)</option>
+              <option value="LEAF">Leaf / ToR Switch</option>
+              <option value="ROUTER">Core Router</option>
+              <option value="FIREWALL">Security Firewall</option>
+              <option value="SERVER">Server / Host</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>하드웨어 모델 (Model)</label>
+            <input type="text" id="dev-model" class="form-control" placeholder="예: PTX10001-36MR" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>관리 IP (MGMT)</label>
+            <input type="text" id="dev-mgmt" class="form-control" placeholder="10.132.68.xxx" />
+          </div>
+          <div class="form-group">
+            <label>Loopback IP</label>
+            <input type="text" id="dev-lo0" class="form-control" placeholder="1.0.0.x/32" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>ISO NET</label>
+            <input type="text" id="dev-net" class="form-control" placeholder="49.0000.0010.0000.xxxx.00" />
+          </div>
+          <div class="form-group">
+            <label>SRGB 노드 SID</label>
+            <input type="text" id="dev-srgb" class="form-control" placeholder="58000x" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>EVPN-VPWS Route-Distinguisher (RD)</label>
+          <input type="text" id="dev-rd" class="form-control" placeholder="1.0.0.x:101" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('modal-device')">취소</button>
+        <button class="btn btn-primary" onclick="saveDevice()">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Link -->
+  <div class="modal-overlay" id="modal-link">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title" id="modal-link-title">새 네트워크 링크 연결</div>
+        <button class="modal-close" onclick="closeModal('modal-link')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="link-id" />
+        <div class="form-row">
+          <div class="form-group">
+            <label>출발 장비 (Source Device)*</label>
+            <select id="link-source" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label>출발 인터페이스*</label>
+            <input type="text" id="link-src-port" class="form-control" placeholder="예: et-0/0/0" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>도착 장비 (Target Device)*</label>
+            <select id="link-target" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label>도착 인터페이스*</label>
+            <input type="text" id="link-dst-port" class="form-control" placeholder="예: et-0/0/48" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>링크 속도 / 타입*</label>
+            <select id="link-speed" class="form-control">
+              <option value="100G">100G (AOC / 광)</option>
+              <option value="100G DCI">100G DCI WAN</option>
+              <option value="40G DAC">40G DAC</option>
+              <option value="40G">40G (광)</option>
+              <option value="10G">10G</option>
+              <option value="1G">1G</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>P2P IP 서브넷 / VLAN</label>
+            <input type="text" id="link-subnet" class="form-control" placeholder="예: 100.1.12.0/30" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="toggle-label" style="margin-top: 4px;">
+            <input type="checkbox" id="link-is-eline" />
+            <span style="color: var(--purple); font-weight: 600;">⚡ E-Line VPWS 활성 서비스 경로로 지정</span>
+          </label>
+        </div>
+        <div class="form-group">
+          <label>설명 및 비고</label>
+          <input type="text" id="link-desc" class="form-control" placeholder="예: DC-1 ↔ DC-2 WAN DCI 백본 링크" />
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content: space-between;">
+        <button class="btn btn-danger" id="btn-delete-link" style="display:none;" onclick="deleteCurrentLink()">🗑️ 링크 삭제</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" onclick="closeModal('modal-link')">취소</button>
+          <button class="btn btn-accent" onclick="saveLink()">링크 저장</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Version Management (v1.0 -> v1.1 / v2.0) -->
+  <div class="modal-overlay" id="modal-version">
+    <div class="modal-box" style="width: 640px;">
+      <div class="modal-header">
+        <div class="modal-title">📜 Network Topology Studio 버전 관리 (<span id="ver-modal-cur">v1.0</span>)</div>
+        <button class="modal-close" onclick="closeModal('modal-version')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="card-section">
+          <div class="section-title">
+            <span>새 버전으로 저장 (Major / Minor)</span>
+            <span id="ver-recommend-hint" style="font-size:11px; color:var(--amber);"></span>
+          </div>
+          <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px; line-height: 1.5;">
+            • <b>작은 변경 (Minor: <span id="next-minor-preview">v1.1</span>)</b>: 노드 위치 이동, 포트/설명 수정 등 소규모 변경<br/>
+            • <b>큰 변경 (Major: <span id="next-major-preview">v2.0</span>)</b>: 장비 추가/삭제, 링크 신설/해지 등 토폴로지 구조 변경
+          </div>
+          <input type="text" id="ver-note-input" class="form-control" style="width:100%; margin-bottom:10px;" placeholder="변경 내역 요약 (예: PT10K-5 신규 장비 및 DCI 링크 추가)" />
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary" onclick="saveNewVersion('MINOR')">⬆️ Minor 저장 (<span id="btn-minor-ver">v1.1</span>)</button>
+            <button class="btn btn-accent" onclick="saveNewVersion('MAJOR')">🚀 Major 저장 (<span id="btn-major-ver">v2.0</span>)</button>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:12px; font-weight:700; color:var(--cyan); margin-bottom:8px;">저장된 버전 이력 (스냅샷 복원 지원)</div>
+          <div id="ver-history-list" style="display:flex; flex-direction:column; gap:8px; max-height:240px; overflow-y:auto;"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('modal-version')">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Versioning Metadata ---
+    let APP_VERSION = "v1.0";
+    const FILE_PREFIX = "Network_Topology_Studio";
+    let pendingChangeLevel = "NONE"; // NONE | MINOR | MAJOR
+    let changeSummaryLog = [];
+
+    // --- Face-to-Face PTX Topology Initial Data ---
+    const INITIAL_TOPOLOGY = {
+      nodes: [
+        {
+          id: "ce1", name: "CE_1", dc: "DC-1", role: "CE", model: "QFX5120-48Y-8C",
+          mgmt: "10.132.68.176", lo0: "irb.10: 192.10.1.1/24", bgpId: "-",
+          net: "-", srgb: "-", rd: "VLAN 10 Access",
+          x: 65, y: 165, w: 180, h: 58, color: "#059669"
+        },
+        {
+          id: "hpe", name: "HPE-5710", dc: "DC-1", role: "LEAF", model: "FlexFabric 5710",
+          mgmt: "10.132.68.181", lo0: "1.0.0.5/32", bgpId: "1.0.0.5",
+          net: "49.0000.0010.0000.0005.00", srgb: "-", rd: "-",
+          x: 65, y: 445, w: 180, h: 58, color: "#d97706"
+        },
+        {
+          id: "r1", name: "PT10K-36MR-1", dc: "DC-1", role: "SPINE_DCI", model: "PTX10001-36MR",
+          mgmt: "10.132.68.171", lo0: "1.0.0.1/32", bgpId: "1.0.0.1",
+          net: "49.0000.0010.0000.0001.00", srgb: "580001", rd: "1.0.0.1:101",
+          x: 345, y: 165, w: 185, h: 58, color: "#0284c7"
+        },
+        {
+          id: "r2", name: "PT10K-36MR-2", dc: "DC-1", role: "SPINE_DCI", model: "PTX10001-36MR",
+          mgmt: "10.132.68.172", lo0: "1.0.0.2/32", bgpId: "1.0.0.2",
+          net: "49.0000.0010.0000.0002.00", srgb: "580002", rd: "1.0.0.2:101",
+          x: 345, y: 445, w: 185, h: 58, color: "#0284c7"
+        },
+        {
+          id: "r3", name: "PT10K-36MR-3", dc: "DC-2", role: "SPINE_DCI", model: "PTX10001-36MR",
+          mgmt: "10.132.68.173", lo0: "1.0.0.3/32", bgpId: "1.0.0.3",
+          net: "49.0000.0010.0000.0003.00", srgb: "580003", rd: "1.0.0.3:101",
+          x: 785, y: 165, w: 185, h: 58, color: "#0284c7"
+        },
+        {
+          id: "r4", name: "PT10K-36MR-4", dc: "DC-2", role: "SPINE_DCI", model: "PTX10001-36MR",
+          mgmt: "10.132.68.174", lo0: "1.0.0.4/32", bgpId: "1.0.0.4",
+          net: "49.0000.0010.0000.0004.00", srgb: "580004", rd: "1.0.0.4:101",
+          x: 785, y: 445, w: 185, h: 58, color: "#0284c7"
+        },
+        {
+          id: "ce2", name: "CE_2", dc: "DC-2", role: "CE", model: "QFX5120-48Y-8C",
+          mgmt: "10.132.68.175", lo0: "irb.10: 192.10.1.2/24", bgpId: "-",
+          net: "-", srgb: "-", rd: "VLAN 10 Access",
+          x: 1065, y: 165, w: 180, h: 58, color: "#059669"
+        }
+      ],
+      links: [
+        { id: "l1",  s: "ce1", t: "r1",  sPort: "et-0/0/48", tPort: "et-0/0/0",  speed: "100G", subnet: "E-Line", isEline: true, desc: "EVPN-VPWS 활성 경로 (Access ↔ CCC)" },
+        { id: "l2",  s: "r3",  t: "ce2", sPort: "et-0/0/0",  tPort: "et-0/0/48", speed: "100G", subnet: "E-Line", isEline: true, desc: "EVPN-VPWS 활성 경로 (CCC ↔ Access)" },
+        { id: "l3",  s: "ce1", t: "r1",  sPort: "et-0/0/50", tPort: "et-0/0/4",  speed: "100G", subnet: "Physical", isEline: false, desc: "CE_1 ↔ PT10K-1 100G 예비" },
+        { id: "l4",  s: "ce1", t: "r2",  sPort: "et-0/0/49", tPort: "et-0/0/0",  speed: "100G", subnet: "Physical", isEline: false, desc: "CE_1 ↔ PT10K-2 100G 연결" },
+        { id: "l5",  s: "ce2", t: "r3",  sPort: "et-0/0/50", tPort: "et-0/0/4",  speed: "100G", subnet: "Physical", isEline: false, desc: "CE_2 ↔ PT10K-3 100G 예비" },
+        { id: "l6",  s: "ce2", t: "r4",  sPort: "et-0/0/49", tPort: "et-0/0/0",  speed: "100G", subnet: "Physical", isEline: false, desc: "CE_2 ↔ PT10K-4 100G 연결" },
+        { id: "l7",  s: "hpe", t: "r1",  sPort: "FGE1/0/29", tPort: "et-0/2/11", speed: "40G DAC", subnet: "100.1.15.0/30", isEline: false, desc: "HPE ↔ PT10K-1 40G DAC" },
+        { id: "l8",  s: "hpe", t: "r2",  sPort: "FGE1/0/30", tPort: "et-0/2/11", speed: "40G DAC", subnet: "100.1.25.0/30", isEline: false, desc: "HPE ↔ PT10K-2 40G DAC" },
+        { id: "l9",  s: "r1",  t: "r2",  sPort: "et-0/0/8",  tPort: "et-0/0/8",  speed: "100G", subnet: "100.1.12.0/30", isEline: false, desc: "PT10K-1 ↔ PT10K-2 #1" },
+        { id: "l10", s: "r1",  t: "r2",  sPort: "et-0/0/10", tPort: "et-0/0/10", speed: "100G", subnet: "100.2.12.0/30", isEline: false, desc: "PT10K-1 ↔ PT10K-2 #2" },
+        { id: "l11", s: "r3",  t: "r4",  sPort: "et-0/0/8",  tPort: "et-0/0/8",  speed: "100G", subnet: "100.1.34.0/30", isEline: false, desc: "PT10K-3 ↔ PT10K-4 #1" },
+        { id: "l12", s: "r3",  t: "r4",  sPort: "et-0/0/10", tPort: "et-0/0/10", speed: "100G", subnet: "100.2.34.0/30", isEline: false, desc: "PT10K-3 ↔ PT10K-4 #2" },
+        { id: "l13", s: "r1",  t: "r4",  sPort: "et-0/2/0",  tPort: "et-0/2/0",  speed: "100G DCI", subnet: "100.1.14.0/30", isEline: false, desc: "R1 ↔ R4 DCI 100G" },
+        { id: "l14", s: "r2",  t: "r3",  sPort: "et-0/2/0",  tPort: "et-0/2/0",  speed: "100G DCI", subnet: "100.1.23.0/30", isEline: false, desc: "R2 ↔ R3 DCI 100G" },
+        { id: "l15", s: "r2",  t: "r4",  sPort: "et-0/1/8",  tPort: "et-0/1/8",  speed: "100G DCI", subnet: "100.1.24.0/30", isEline: false, desc: "R2 ↔ R4 DCI #1" },
+        { id: "l16", s: "r2",  t: "r4",  sPort: "et-0/1/10", tPort: "et-0/1/10", speed: "100G DCI", subnet: "100.2.24.0/30", isEline: false, desc: "R2 ↔ R4 DCI #2" }
+      ]
+    };
+
+    let VERSION_HISTORY = [
+      {
+        version: "v1.0",
+        type: "MAJOR",
+        timestamp: "2026-11-17 11:15:00",
+        note: "초기 릴리즈: DC-1(PTX1,2) ↔ DC-2(PTX3,4) 마주보는 토폴로지 & 버전 관리 탑재",
+        snapshot: JSON.parse(JSON.stringify(INITIAL_TOPOLOGY))
+      }
+    ];
+
+    const STORAGE_KEY = "topology_studio_face_v1";
+    const API_BASE = window.location.protocol.startsWith("http") ? "" : "http://127.0.0.1:8080";
+
+    let topology = JSON.parse(JSON.stringify(INITIAL_TOPOLOGY));
+    let selectedNodeId = "r1";
+    let focusedNodeId = null;
+    let showPortLabels = true;
+    let showDcBoxes = true;
+    let elineOnlyMode = false;
+    let hideUnconnected = true;
+
+    let panX = 0, panY = 0, zoom = 1.0;
+    let isDraggingCanvas = false, startMouseX = 0, startMouseY = 0;
+    let draggedNode = null, dragOffsetX = 0, dragOffsetY = 0, hasMovedDuringDrag = false;
+
+    const svg = document.getElementById("svg-canvas");
+    const viewport = document.getElementById("viewport");
+    const layerDcBoxes = document.getElementById("layer-dc-boxes");
+    const layerLinks = document.getElementById("layer-links");
+    const layerPortLabels = document.getElementById("layer-port-labels");
+    const layerNodes = document.getElementById("layer-nodes");
+
+    function init() {
+      document.body.classList.add("isolate-mode");
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try { topology = JSON.parse(saved); } catch(e){}
+      }
+      setupEvents();
+      render();
+      selectNode("r1");
+    }
+
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(topology));
+    }
+
+    function markChanged(level, reason) {
+      if (level === "MAJOR" || pendingChangeLevel !== "MAJOR") {
+        pendingChangeLevel = level;
+      }
+      if (reason) changeSummaryLog.push(reason);
+      document.getElementById("dirty-badge").classList.add("visible");
+    }
+
+    function resetDefaultLayout() {
+      if (!confirm("노드 배치를 초기 마주보는 PTX 레이아웃으로 복원하시겠습니까?")) return;
+      topology = JSON.parse(JSON.stringify(INITIAL_TOPOLOGY));
+      focusedNodeId = null;
+      panX = 0; panY = 0; zoom = 1.0;
+      persist();
+      render();
+    }
+
+    // --- Render Engine ---
+    function render() {
+      updateTransform();
+      renderDcBoxes();
+      renderLinks();
+      renderNodes();
+      updateSidePanel();
+      updateFocusBanner();
+    }
+
+    function updateTransform() {
+      viewport.setAttribute("transform", `translate(${panX}, ${panY}) scale(${zoom})`);
+    }
+
+    function renderDcBoxes() {
+      layerDcBoxes.innerHTML = "";
+      if (!showDcBoxes) return;
+
+      const dcNodes = { "DC-1": [], "DC-2": [] };
+      topology.nodes.forEach(n => { if (dcNodes[n.dc]) dcNodes[n.dc].push(n); });
+
+      Object.keys(dcNodes).forEach(dc => {
+        const nodes = dcNodes[dc];
+        if (nodes.length === 0) return;
+
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        nodes.forEach(n => {
+          minX = Math.min(minX, n.x); minY = Math.min(minY, n.y);
+          maxX = Math.max(maxX, n.x + n.w); maxY = Math.max(maxY, n.y + n.h);
+        });
+
+        const pad = 34;
+        const boxX = minX - pad, boxY = minY - pad - 20;
+        const boxW = (maxX - minX) + pad * 2, boxH = (maxY - minY) + pad * 2 + 20;
+
+        let isDimmed = false;
+        if (focusedNodeId) {
+          const neighbors = getNeighborIds(focusedNodeId);
+          if (!nodes.some(n => n.id === focusedNodeId || neighbors.has(n.id))) isDimmed = true;
+        }
+
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        if (isDimmed) g.classList.add("dimmed");
+        g.innerHTML = `
+          <rect class="dc-group-box" x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}"></rect>
+          <text class="dc-group-title" x="${boxX + 16}" y="${boxY + 22}">🏢 ${dc} FABRIC</text>
+        `;
+        layerDcBoxes.appendChild(g);
+      });
+    }
+
+    function getNeighborIds(nodeId) {
+      const neighbors = new Set();
+      topology.links.forEach(l => {
+        if (l.s === nodeId) neighbors.add(l.t);
+        if (l.t === nodeId) neighbors.add(l.s);
+      });
+      return neighbors;
+    }
+
+    function renderLinks() {
+      layerLinks.innerHTML = "";
+      layerPortLabels.innerHTML = "";
+
+      // Count parallel links between exact same node pairs to curve cleanly without overlap
+      const pairCounts = {};
+      const pairIndex = {};
+      topology.links.forEach(l => {
+        const key = [l.s, l.t].sort().join("--");
+        pairCounts[key] = (pairCounts[key] || 0) + 1;
+      });
+
+      topology.links.forEach(link => {
+        const source = topology.nodes.find(n => n.id === link.s);
+        const target = topology.nodes.find(n => n.id === link.t);
+        if (!source || !target) return;
+
+        let isDimmed = false;
+        if (focusedNodeId && link.s !== focusedNodeId && link.t !== focusedNodeId) isDimmed = true;
+        if (elineOnlyMode && !link.isEline) isDimmed = true;
+
+        const key = [link.s, link.t].sort().join("--");
+        const count = pairCounts[key];
+        const idx = pairIndex[key] || 0;
+        pairIndex[key] = idx + 1;
+
+        const sx = source.x + source.w / 2;
+        const sy = source.y + source.h / 2;
+        const tx = target.x + target.w / 2;
+        const ty = target.y + target.h / 2;
+
+        // Calculate curved Bezier control point for parallel links
+        const dx = tx - sx, dy = ty - sy;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len, ny = dx / len; // normal vector
+
+        let offset = 0;
+        if (count > 1) {
+          offset = (idx - (count - 1) / 2) * 32;
+        }
+        const cx = (sx + tx) / 2 + nx * offset;
+        const cy = (sy + ty) / 2 + ny * offset;
+
+        const d = count > 1 ? `M ${sx} ${sy} Q ${cx} ${cy} ${tx} ${ty}` : `M ${sx} ${sy} L ${tx} ${ty}`;
+
+        let strokeColor = "#38bdf8", strokeWidth = 2.4;
+        if (link.isEline) { strokeColor = "#c084fc"; strokeWidth = 3.6; }
+        else if (link.speed.includes("40G")) { strokeColor = "#f59e0b"; }
+        else if (link.speed.includes("DCI")) { strokeColor = "#0ea5e9"; strokeWidth = 2.8; }
+
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", d);
+        path.setAttribute("class", "svg-link" + (link.isEline ? " active-eline" : ""));
+        path.setAttribute("stroke", strokeColor);
+        path.setAttribute("stroke-width", strokeWidth);
+        path.setAttribute("stroke-linecap", "round");
+        if (link.isEline) path.setAttribute("filter", "url(#glow-purple)");
+        if (isDimmed) path.classList.add("dimmed");
+
+        path.onclick = (e) => { e.stopPropagation(); openEditLinkModal(link.id); };
+        layerLinks.appendChild(path);
+
+        if (showPortLabels && !isDimmed) {
+          // Point along quadratic curve at t=0.28 and t=0.72
+          const p1 = quadPoint(sx, sy, cx, cy, tx, ty, 0.28);
+          const p2 = quadPoint(sx, sy, cx, cy, tx, ty, 0.72);
+          renderPortBadge(p1.x, p1.y, link.sPort);
+          renderPortBadge(p2.x, p2.y, link.tPort);
+        }
+      });
+    }
+
+    function quadPoint(x0, y0, cx, cy, x1, y1, t) {
+      const mt = 1 - t;
+      return {
+        x: mt * mt * x0 + 2 * mt * t * cx + t * t * x1,
+        y: mt * mt * y0 + 2 * mt * t * cy + t * t * y1
+      };
+    }
+
+    function renderPortBadge(bx, by, portText) {
+      if (!portText || portText === "-") return;
+      const w = Math.max(46, portText.length * 6.2 + 8);
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      g.innerHTML = `
+        <rect class="port-label-bg" x="${bx - w/2}" y="${by - 8.5}" width="${w}" height="17" stroke="#334155" stroke-width="0.8"></rect>
+        <text class="port-label" x="${bx}" y="${by + 3.2}" text-anchor="middle">${portText}</text>
+      `;
+      layerPortLabels.appendChild(g);
+    }
+
+    function renderNodes() {
+      layerNodes.innerHTML = "";
+      const neighbors = focusedNodeId ? getNeighborIds(focusedNodeId) : null;
+
+      topology.nodes.forEach(node => {
+        let isDimmed = false;
+        const isFocusedCenter = (focusedNodeId === node.id);
+        if (focusedNodeId && node.id !== focusedNodeId && !neighbors.has(node.id)) isDimmed = true;
+        const isSelected = (selectedNodeId === node.id);
+
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("class", "svg-node" + (isSelected ? " selected" : "") + (isFocusedCenter ? " focused-center" : "") + (isDimmed ? " dimmed" : ""));
+        g.setAttribute("id", `node-${node.id}`);
+        g.setAttribute("transform", `translate(${node.x}, ${node.y})`);
+
+        let badgeBg = node.role === "CE" ? "#059669" : (node.role === "LEAF" ? "#d97706" : "#0284c7");
+
+        g.innerHTML = `
+          <rect class="node-box" x="0" y="0" width="${node.w}" height="${node.h}" rx="8" fill="#161f33" stroke="${node.color || '#334155'}" stroke-width="1.8" />
+          <rect x="0" y="0" width="${node.w}" height="18" rx="8" fill="${badgeBg}" fill-opacity="0.25" />
+          <rect x="0" y="14" width="${node.w}" height="4" fill="${badgeBg}" fill-opacity="0.25" />
+          <text x="8" y="13" font-size="9" font-weight="700" fill="${badgeBg}">${node.role}</text>
+          <text x="${node.w - 8}" y="13" font-size="9" font-weight="600" fill="#94a3b8" text-anchor="end">${node.dc}</text>
+          <text x="10" y="35" font-size="13" font-weight="700" fill="#ffffff">${node.name}</text>
+          <text x="10" y="49" font-size="10" font-family="monospace" fill="#94a3b8">${node.lo0 || node.mgmt || ''}</text>
+        `;
+
+        g.onmousedown = (e) => {
+          e.stopPropagation();
+          draggedNode = node;
+          hasMovedDuringDrag = false;
+          dragOffsetX = (e.clientX - panX) / zoom - node.x;
+          dragOffsetY = (e.clientY - panY) / zoom - node.y;
+        };
+
+        g.onclick = (e) => {
+          e.stopPropagation();
+          if (hasMovedDuringDrag) return;
+          selectNode(node.id);
+          toggleFocusNode(node.id);
+        };
+
+        layerNodes.appendChild(g);
+      });
+    }
+
+    function toggleFocusNode(nodeId) { focusedNodeId = nodeId; render(); }
+    function resetFocusView() { focusedNodeId = null; render(); }
+
+    function updateFocusBanner() {
+      const bannerText = document.getElementById("focus-status-text");
+      const clearBtn = document.getElementById("btn-clear-focus");
+      const btnFocusThis = document.getElementById("btn-focus-this");
+
+      if (focusedNodeId) {
+        const node = topology.nodes.find(n => n.id === focusedNodeId);
+        const neighbors = getNeighborIds(focusedNodeId);
+        bannerText.innerHTML = `<span class="focus-badge">🎯 포커스 뷰</span> <b>[${node ? node.name : focusedNodeId}]</b> 중심 — 이웃 장비 <b>${neighbors.size}대</b>만 표시 중`;
+        clearBtn.style.display = "inline-flex";
+        btnFocusThis.innerText = "✕ 포커스 해제";
+        btnFocusThis.className = "btn btn-sm btn-accent";
+      } else {
+        bannerText.innerHTML = `전체 패브릭 (장비 <b>${topology.nodes.length}대</b>, 링크 <b>${topology.links.length}개</b>)`;
+        clearBtn.style.display = "none";
+        btnFocusThis.innerText = "🎯 이 장비 중심 뷰";
+        btnFocusThis.className = "btn btn-sm btn-primary";
+      }
+    }
+
+    function focusCurrentSelected() {
+      if (!selectedNodeId) return;
+      focusedNodeId = (focusedNodeId === selectedNodeId) ? null : selectedNodeId;
+      render();
+    }
+
+    function selectNode(id) {
+      selectedNodeId = id;
+      const node = topology.nodes.find(n => n.id === id);
+      if (!node) return;
+
+      document.getElementById("side-node-name").innerText = node.name;
+      document.getElementById("side-role-badge").innerText = node.role;
+      document.getElementById("side-role-badge").style.background = node.role === "CE" ? "#065f46" : "#0369a1";
+      document.getElementById("side-role-badge").style.color = node.role === "CE" ? "#34d399" : "#38bdf8";
+      document.getElementById("side-node-desc").innerText = `${node.dc} · ${node.model || '장비'}`;
+
+      document.getElementById("spec-mgmt").innerText = node.mgmt || "-";
+      document.getElementById("spec-dc").innerText = node.dc || "-";
+      document.getElementById("spec-model").innerText = node.model || "-";
+      document.getElementById("spec-lo0").innerText = node.lo0 || "-";
+      document.getElementById("spec-bgp-id").innerText = node.bgpId || "-";
+      document.getElementById("spec-net").innerText = node.net || "-";
+      document.getElementById("spec-srgb").innerText = node.srgb || "-";
+      document.getElementById("spec-rd").innerText = node.rd || "-";
+
+      const container = document.getElementById("neighbor-list-container");
+      container.innerHTML = "";
+      const connectedLinks = topology.links.filter(l => l.s === id || l.t === id);
+      document.getElementById("neighbor-count").innerText = connectedLinks.length;
+
+      if (connectedLinks.length === 0) {
+        container.innerHTML = `<div style="color: var(--text-dim); font-size: 12px; text-align: center; padding: 16px 0;">연결된 링크가 없습니다.</div>`;
+      } else {
+        connectedLinks.forEach(link => {
+          const isSrc = (link.s === id);
+          const localPort = isSrc ? link.sPort : link.tPort;
+          const remotePort = isSrc ? link.tPort : link.sPort;
+          const remoteId = isSrc ? link.t : link.s;
+          const remoteNode = topology.nodes.find(n => n.id === remoteId);
+
+          const item = document.createElement("div");
+          item.className = "neighbor-item";
+          item.onclick = () => { selectNode(remoteId); toggleFocusNode(remoteId); };
+
+          const speedColor = link.isEline ? "#c084fc" : (link.speed.includes("40G") ? "#f59e0b" : "#38bdf8");
+          const speedBg = link.isEline ? "rgba(192, 132, 252, 0.2)" : (link.speed.includes("40G") ? "rgba(245, 158, 11, 0.2)" : "rgba(56, 189, 248, 0.2)");
+
+          item.innerHTML = `
+            <div class="neighbor-header">
+              <span class="neighbor-name">대향: ${remoteNode ? remoteNode.name : remoteId}</span>
+              <span class="neighbor-speed" style="background:${speedBg}; color:${speedColor};">${link.speed}</span>
+            </div>
+            <div class="neighbor-ports">
+              <span>[로컬] ${localPort}</span>
+              <span style="color:#64748b;">➔</span>
+              <span>[원격] ${remotePort}</span>
+            </div>
+            <div class="neighbor-subnet">${link.subnet ? `서브넷: <b>${link.subnet}</b>` : ''} ${link.isEline ? '<span style="color:var(--purple);font-weight:600;">(E-Line)</span>' : ''}</div>
+          `;
+          container.appendChild(item);
+        });
+      }
+
+      document.querySelectorAll(".svg-node").forEach(el => el.classList.remove("selected"));
+      const selEl = document.getElementById(`node-${id}`);
+      if (selEl) selEl.classList.add("selected");
+    }
+
+    function updateSidePanel() { if (selectedNodeId) selectNode(selectedNodeId); }
+
+    // --- Pan & Zoom & Drag Events ---
+    function setupEvents() {
+      const container = document.getElementById("canvas-container");
+
+      container.addEventListener("mousedown", (e) => {
+        if (e.target.closest(".svg-node") || e.target.closest(".floating-controls") || e.target.closest(".help-tooltip")) return;
+        isDraggingCanvas = true;
+        startMouseX = e.clientX - panX;
+        startMouseY = e.clientY - panY;
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (draggedNode) {
+          const nx = Math.round((e.clientX - panX) / zoom - dragOffsetX);
+          const ny = Math.round((e.clientY - panY) / zoom - dragOffsetY);
+          if (Math.abs(nx - draggedNode.x) > 2 || Math.abs(ny - draggedNode.y) > 2) {
+            hasMovedDuringDrag = true;
+          }
+          draggedNode.x = nx;
+          draggedNode.y = ny;
+          render();
+        } else if (isDraggingCanvas) {
+          panX = e.clientX - startMouseX;
+          panY = e.clientY - startMouseY;
+          updateTransform();
+        }
+      });
+
+      window.addEventListener("mouseup", () => {
+        if (draggedNode) {
+          if (hasMovedDuringDrag) markChanged("MINOR", `노드 [${draggedNode.name}] 위치 이동`);
+          draggedNode = null;
+          persist();
+        }
+        isDraggingCanvas = false;
+      });
+
+      container.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.08 : 0.92;
+        const rect = svg.getBoundingClientRect();
+        const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+        const newZoom = Math.min(Math.max(zoom * factor, 0.4), 2.5);
+        panX = mx - (mx - panX) * (newZoom / zoom);
+        panY = my - (my - panY) * (newZoom / zoom);
+        zoom = newZoom;
+        updateTransform();
+      });
+    }
+
+    function zoomIn() { zoom = Math.min(zoom * 1.2, 2.5); updateTransform(); }
+    function zoomOut() { zoom = Math.max(zoom / 1.2, 0.4); updateTransform(); }
+    function resetZoom() { panX = 0; panY = 0; zoom = 1.0; updateTransform(); }
+
+    function toggleHideUnconnected(checked) {
+      hideUnconnected = checked;
+      document.body.classList.toggle("isolate-mode", checked);
+      render();
+    }
+    function togglePortLabels(checked) { showPortLabels = checked; render(); }
+    function toggleDcBoxes(checked) { showDcBoxes = checked; render(); }
+    function toggleElineHighlight(checked) { elineOnlyMode = checked; render(); }
+
+    // --- Modals & CRUD ---
+    function openModal(id) { document.getElementById(id).classList.add("active"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("active"); }
+
+    function openAddDeviceModal() {
+      document.getElementById("modal-device-title").innerText = "새 네트워크 장비 추가";
+      ["dev-id","dev-name","dev-mgmt","dev-lo0","dev-net","dev-srgb","dev-rd"].forEach(i => document.getElementById(i).value = "");
+      document.getElementById("dev-dc").value = "DC-1";
+      document.getElementById("dev-role").value = "SPINE_DCI";
+      document.getElementById("dev-model").value = "PTX10001-36MR";
+      openModal("modal-device");
+    }
+
+    function openEditDeviceModal() {
+      const node = topology.nodes.find(n => n.id === selectedNodeId);
+      if (!node) return;
+      document.getElementById("modal-device-title").innerText = `장비 수정 [${node.name}]`;
+      document.getElementById("dev-id").value = node.id;
+      document.getElementById("dev-name").value = node.name;
+      document.getElementById("dev-dc").value = node.dc;
+      document.getElementById("dev-role").value = node.role;
+      document.getElementById("dev-model").value = node.model || "";
+      document.getElementById("dev-mgmt").value = node.mgmt || "";
+      document.getElementById("dev-lo0").value = node.lo0 || "";
+      document.getElementById("dev-net").value = node.net || "";
+      document.getElementById("dev-srgb").value = node.srgb || "";
+      document.getElementById("dev-rd").value = node.rd || "";
+      openModal("modal-device");
+    }
+
+    function saveDevice() {
+      const id = document.getElementById("dev-id").value;
+      const name = document.getElementById("dev-name").value.trim();
+      if (!name) { alert("호스트명을 입력하세요."); return; }
+      const dc = document.getElementById("dev-dc").value;
+      const role = document.getElementById("dev-role").value;
+      const model = document.getElementById("dev-model").value.trim();
+      const mgmt = document.getElementById("dev-mgmt").value.trim();
+      const lo0 = document.getElementById("dev-lo0").value.trim();
+      const net = document.getElementById("dev-net").value.trim();
+      const srgb = document.getElementById("dev-srgb").value.trim();
+      const rd = document.getElementById("dev-rd").value.trim();
+
+      if (id) {
+        const node = topology.nodes.find(n => n.id === id);
+        if (node) {
+          Object.assign(node, { name, dc, role, model, mgmt, lo0, net, srgb, rd });
+          markChanged("MINOR", `장비 [${name}] 정보 수정`);
+        }
+      } else {
+        const newId = "dev_" + Date.now();
+        topology.nodes.push({
+          id: newId, name, dc, role, model, mgmt, lo0, bgpId: lo0.split("/")[0],
+          net, srgb, rd, x: 560, y: 310, w: 180, h: 58,
+          color: role === "CE" ? "#059669" : (role === "LEAF" ? "#d97706" : "#0284c7")
+        });
+        selectedNodeId = newId;
+        markChanged("MAJOR", `신규 장비 [${name}] 추가`);
+      }
+
+      closeModal("modal-device");
+      persist();
+      render();
+    }
+
+    function deleteCurrentDevice() {
+      const node = topology.nodes.find(n => n.id === selectedNodeId);
+      if (!node || !confirm(`장비 [${node.name}] 및 연결 링크를 삭제하시겠습니까?`)) return;
+      topology.nodes = topology.nodes.filter(n => n.id !== selectedNodeId);
+      topology.links = topology.links.filter(l => l.s !== selectedNodeId && l.t !== selectedNodeId);
+      if (focusedNodeId === selectedNodeId) focusedNodeId = null;
+      selectedNodeId = topology.nodes.length > 0 ? topology.nodes[0].id : null;
+      markChanged("MAJOR", `장비 [${node.name}] 삭제`);
+      persist();
+      render();
+    }
+
+    function openAddLinkModal() {
+      document.getElementById("modal-link-title").innerText = "새 네트워크 링크 연결";
+      document.getElementById("link-id").value = "";
+      document.getElementById("btn-delete-link").style.display = "none";
+      populateDeviceSelects();
+      if (selectedNodeId) document.getElementById("link-source").value = selectedNodeId;
+      document.getElementById("link-src-port").value = "";
+      document.getElementById("link-dst-port").value = "";
+      document.getElementById("link-speed").value = "100G";
+      document.getElementById("link-subnet").value = "";
+      document.getElementById("link-is-eline").checked = false;
+      document.getElementById("link-desc").value = "";
+      openModal("modal-link");
+    }
+
+    function openEditLinkModal(linkId) {
+      const link = topology.links.find(l => l.id === linkId);
+      if (!link) return;
+      document.getElementById("modal-link-title").innerText = "링크 속성 수정";
+      document.getElementById("link-id").value = link.id;
+      document.getElementById("btn-delete-link").style.display = "inline-flex";
+      populateDeviceSelects();
+      document.getElementById("link-source").value = link.s;
+      document.getElementById("link-src-port").value = link.sPort;
+      document.getElementById("link-target").value = link.t;
+      document.getElementById("link-dst-port").value = link.tPort;
+      document.getElementById("link-speed").value = link.speed;
+      document.getElementById("link-subnet").value = link.subnet || "";
+      document.getElementById("link-is-eline").checked = !!link.isEline;
+      document.getElementById("link-desc").value = link.desc || "";
+      openModal("modal-link");
+    }
+
+    function populateDeviceSelects() {
+      const sSel = document.getElementById("link-source"), tSel = document.getElementById("link-target");
+      sSel.innerHTML = ""; tSel.innerHTML = "";
+      topology.nodes.forEach(n => {
+        sSel.innerHTML += `<option value="${n.id}">${n.name} (${n.dc})</option>`;
+        tSel.innerHTML += `<option value="${n.id}">${n.name} (${n.dc})</option>`;
+      });
+    }
+
+    function saveLink() {
+      const id = document.getElementById("link-id").value;
+      const s = document.getElementById("link-source").value;
+      const t = document.getElementById("link-target").value;
+      const sPort = document.getElementById("link-src-port").value.trim() || "eth0";
+      const tPort = document.getElementById("link-dst-port").value.trim() || "eth0";
+      const speed = document.getElementById("link-speed").value;
+      const subnet = document.getElementById("link-subnet").value.trim();
+      const isEline = document.getElementById("link-is-eline").checked;
+      const desc = document.getElementById("link-desc").value.trim();
+      if (s === t) { alert("동일한 장비를 연결할 수 없습니다."); return; }
+
+      if (id) {
+        const link = topology.links.find(l => l.id === id);
+        if (link) {
+          Object.assign(link, { s, t, sPort, tPort, speed, subnet, isEline, desc });
+          markChanged("MINOR", `링크 (${sPort}↔${tPort}) 수정`);
+        }
+      } else {
+        topology.links.push({ id: "link_" + Date.now(), s, t, sPort, tPort, speed, subnet, isEline, desc });
+        markChanged("MAJOR", `신규 링크 (${sPort}↔${tPort}) 생성`);
+      }
+
+      closeModal("modal-link");
+      persist();
+      render();
+    }
+
+    function deleteCurrentLink() {
+      const id = document.getElementById("link-id").value;
+      if (!id || !confirm("이 링크를 삭제하시겠습니까?")) return;
+      topology.links = topology.links.filter(l => l.id !== id);
+      markChanged("MAJOR", "링크 삭제");
+      closeModal("modal-link");
+      persist();
+      render();
+    }
+
+    // --- Semantic Version Control (v1.0 -> v1.1 / v2.0) ---
+    function parseVersion(v) {
+      const m = v.match(/v?(\d+)\.(\d+)/);
+      return m ? { major: parseInt(m[1], 10), minor: parseInt(m[2], 10) } : { major: 1, minor: 0 };
+    }
+
+    function openVersionModal() {
+      const cur = parseVersion(APP_VERSION);
+      const nextMinor = `v${cur.major}.${cur.minor + 1}`;
+      const nextMajor = `v${cur.major + 1}.0`;
+
+      document.getElementById("ver-modal-cur").innerText = APP_VERSION;
+      document.getElementById("next-minor-preview").innerText = nextMinor;
+      document.getElementById("next-major-preview").innerText = nextMajor;
+      document.getElementById("btn-minor-ver").innerText = nextMinor;
+      document.getElementById("btn-major-ver").innerText = nextMajor;
+
+      const hintEl = document.getElementById("ver-recommend-hint");
+      hintEl.innerText = pendingChangeLevel === "MAJOR" ? "💡 권장: 큰 구조 변경 감지 (Major 업)" : (pendingChangeLevel === "MINOR" ? "💡 권장: 소규모 변경 감지 (Minor 업)" : "");
+
+      if (!document.getElementById("ver-note-input").value && changeSummaryLog.length > 0) {
+        document.getElementById("ver-note-input").value = [...new Set(changeSummaryLog)].join(", ");
+      }
+
+      const listDiv = document.getElementById("ver-history-list");
+      listDiv.innerHTML = "";
+      VERSION_HISTORY.slice().reverse().forEach((h, revIdx) => {
+        const origIdx = VERSION_HISTORY.length - 1 - revIdx;
+        const row = document.createElement("div");
+        row.className = "ver-hist-row";
+        row.innerHTML = `
+          <div>
+            <span class="ver-pill">${h.version}</span>
+            <span style="font-size:11px; font-weight:700; color:${h.type === 'MAJOR' ? '#c084fc' : '#38bdf8'};">[${h.type}]</span>
+            <div style="font-size:12px; color:#fff; margin-top:4px;">${h.note}</div>
+            <div style="font-size:10.5px; color:var(--text-dim); margin-top:2px;">${h.timestamp}</div>
+          </div>
+          <button class="btn btn-sm" onclick="restoreVersionSnapshot(${origIdx})">↺ 복원</button>
+        `;
+        listDiv.appendChild(row);
+      });
+
+      openModal("modal-version");
+    }
+
+    function restoreVersionSnapshot(idx) {
+      const entry = VERSION_HISTORY[idx];
+      if (!entry || !entry.snapshot) return;
+      if (!confirm(`[${entry.version}] 시점의 토폴로지 구성으로 복원하시겠습니까?`)) return;
+      topology = JSON.parse(JSON.stringify(entry.snapshot));
+      persist();
+      render();
+      closeModal("modal-version");
+    }
+
+    async function saveNewVersion(bumpType) {
+      const cur = parseVersion(APP_VERSION);
+      const newVer = bumpType === "MAJOR" ? `v${cur.major + 1}.0` : `v${cur.major}.${cur.minor + 1}`;
+      const note = document.getElementById("ver-note-input").value.trim() || (bumpType === "MAJOR" ? "토폴로지 구조 주요 변경" : "노드/링크 세부 수정");
+      const nowStr = new Date().toISOString().replace("T", " ").slice(0, 19);
+
+      APP_VERSION = newVer;
+      VERSION_HISTORY.push({
+        version: newVer, type: bumpType, timestamp: nowStr, note,
+        snapshot: JSON.parse(JSON.stringify(topology))
+      });
+
+      pendingChangeLevel = "NONE";
+      changeSummaryLog = [];
+      document.getElementById("dirty-badge").classList.remove("visible");
+      document.getElementById("header-ver-badge").innerText = newVer;
+      document.getElementById("btn-ver-label").innerText = newVer;
+      document.getElementById("ver-note-input").value = "";
+      document.title = `${FILE_PREFIX}_${newVer} · DC-1 ↔ DC-2 편집형 토폴로지`;
+
+      // Clone clean DOM without open modals before serializing standalone HTML
+      const clone = document.documentElement.cloneNode(true);
+      clone.querySelectorAll(".modal-overlay").forEach(m => m.classList.remove("active"));
+      let rawHtml = "<!DOCTYPE html>\n" + clone.outerHTML;
+      rawHtml = rawHtml.replace(/let APP_VERSION = "v\d+\.\d+";/, `let APP_VERSION = "${newVer}";`);
+      rawHtml = rawHtml.replace(/const INITIAL_TOPOLOGY = \{[\s\S]*?\n    \};/, `const INITIAL_TOPOLOGY = ${JSON.stringify(topology, null, 6)};`);
+      rawHtml = rawHtml.replace(/let VERSION_HISTORY = \[[\s\S]*?\n    \];/, `let VERSION_HISTORY = ${JSON.stringify(VERSION_HISTORY, null, 6)};`);
+
+      const filename = `${FILE_PREFIX}_${newVer}.html`;
+      let savedOnServer = false;
+      try {
+        const res = await fetch(`${API_BASE}/api/save-version`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ filename, version: newVer, bump_type: bumpType, note, html: rawHtml })
+        });
+        const data = await res.json();
+        if (data.ok) savedOnServer = true;
+      } catch (e) {}
+
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([rawHtml], { type: "text/html;charset=utf-8" }));
+      a.download = filename;
+      a.click();
+
+      openVersionModal();
+      alert(savedOnServer
+        ? `✅ ${filename} 버전 저장 완료 (작업 폴더 저장 + 다운로드 + VERSIONS.md 기록됨)`
+        : `✅ ${filename} 버전 파일이 다운로드되었습니다.`);
+    }
+
+    // --- Export / Import ---
+    function exportTopologyJson() {
+      const a = document.createElement("a");
+      a.href = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ version: APP_VERSION, topology }, null, 2));
+      a.download = `${FILE_PREFIX}_${APP_VERSION}.json`;
+      a.click();
+    }
+
+    function importTopologyJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const loaded = parsed.topology || parsed;
+          if (loaded.nodes && loaded.links) {
+            topology = loaded;
+            markChanged("MAJOR", "JSON 토폴로지 불러오기");
+            persist();
+            render();
+            alert("토폴로지를 성공적으로 불러왔습니다.");
+          } else alert("유효한 JSON 형식이 아닙니다.");
+        } catch (err) { alert("오류: " + err.message); }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportCanvasPng() {
+      const svgEl = document.getElementById("svg-canvas");
+      let source = new XMLSerializer().serializeToString(svgEl);
+      if (!source.match(/^<svg[^>]+xmlns="http\:\/\/www\.w3\.org\/2000\/svg"/)) {
+        source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = svgEl.clientWidth * 2;
+      canvas.height = svgEl.clientHeight * 2;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(2, 2);
+      ctx.fillStyle = "#0b0f19";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const img = new Image();
+      const url = URL.createObjectURL(new Blob([source], { type: "image/svg+xml;charset=utf-8" }));
+      img.onload = () => {
+        ctx.drawImage(img, 0, 0);
+        URL.revokeObjectURL(url);
+        const a = document.createElement("a");
+        a.download = `${FILE_PREFIX}_${APP_VERSION}.png`;
+        a.href = canvas.toDataURL("image/png");
+        a.click();
+      };
+      img.src = url;
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# macOS & OS Junk
+.DS_Store
+*.app/
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Local secrets & environment files (never push credentials)
+.env
+.streamlit/secrets.toml
+
+# Logs & temporary files
+*.log
+*.tmp

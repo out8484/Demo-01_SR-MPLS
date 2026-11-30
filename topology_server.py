@@ -328,7 +328,7 @@ class TopologyRequestHandler(BaseHTTPRequestHandler):
             )
 
         if req_path == "/" or req_path == "":
-            req_path = "/Service_Topology_v1.0.html"
+            req_path = "/Demo-01_SR-MPLS.html"
 
         # Prevent path traversal outside BASE_DIR
         target = (BASE_DIR / req_path.lstrip("/")).resolve()
@@ -421,7 +421,7 @@ def main():
     print("=" * 72)
     print(" 🌐 Network Topology Studio & Service Topology Live Backend")
     print("=" * 72)
-    print(f" * 대시보드형 구성도 : http://{args.host}:{args.port}/Service_Topology_v1.0.html")
+    print(f" * 대시보드형 구성도 : http://{args.host}:{args.port}/Demo-01_SR-MPLS.html")
     print(f" * 편집형 스튜디오   : http://{args.host}:{args.port}/Network_Topology_Studio_v1.0.html")
     print(" * Live APIs         : /api/health, /api/show, /api/config, /api/save-version")
     print(" * 종료하려면 Ctrl+C를 누르세요.")

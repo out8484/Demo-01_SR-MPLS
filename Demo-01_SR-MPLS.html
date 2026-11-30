@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Service_Topology_v1.0 · DC-1 ↔ DC-2 마주보는 PTX 패브릭 & Live CLI/Config 대시보드</title>
+  <title>Demo-01_SR-MPLS · DC-1 ↔ DC-2 마주보는 PTX 패브릭 & Live CLI/Config 대시보드</title>
   <style>
     :root {
       --bg-primary: #0b0f19;
@@ -353,7 +353,7 @@
       <div class="brand-icon">SVC</div>
       <div>
         <div class="brand-title">
-          Service_Topology
+          Demo-01_SR-MPLS
           <span class="ver-pill" id="header-ver-badge" onclick="openVersionModal()" title="버전 히스토리 및 버전 업 저장">v1.0</span>
           <span class="backend-pill" id="backend-status-pill" onclick="checkBackendHealth(true)" title="Live CLI/Config 백엔드 연결 상태">
             <span class="backend-dot"></span>
@@ -482,7 +482,7 @@
         <div id="show-offline-notice" class="offline-banner" style="display:none;">
           ⚠️ <b>Live 백엔드 서버(topology_server.py)에 연결되지 않았습니다.</b><br/>
           별도 장비 접속 없이 웹에서 실시간 <code>show</code> / <code>config</code>를 실행하려면 터미널에서 아래를 실행 후 접속하세요:<br/>
-          <code>python3 topology_server.py</code> ➔ <a href="http://127.0.0.1:8080/Service_Topology_v1.0.html" style="color:#38bdf8;">http://127.0.0.1:8080/Service_Topology_v1.0.html</a>
+          <code>python3 topology_server.py</code> ➔ <a href="http://127.0.0.1:8080/Demo-01_SR-MPLS.html" style="color:#38bdf8;">http://127.0.0.1:8080/Demo-01_SR-MPLS.html</a>
         </div>
 
         <div>
@@ -601,7 +601,7 @@
   <script>
     // --- Versioning Metadata ---
     let APP_VERSION = "v1.0";
-    const FILE_PREFIX = "Service_Topology";
+    const FILE_PREFIX = "Demo-01_SR-MPLS";
     let VERSION_HISTORY = [
       {
         version: "v1.0",
@@ -1202,7 +1202,7 @@
         }
       } catch (err) {
         metaBox.innerText = `⚠️ 백엔드 미연결`;
-        outBox.innerText = `[Offline 상태] 백엔드 서버(topology_server.py)가 실행 중이지 않아 SSH 접속을 수행할 수 없습니다.\n\n터미널에서 아래 명령으로 서버를 먼저 시작하세요:\n  python3 topology_server.py\n\n그리고 브라우저에서 http://127.0.0.1:8080/Service_Topology_v1.0.html 으로 접속하시면 실시간 장비 출력이 표시됩니다.\n\n[수동 확인용 명령]\n  ssh root@${d.mgmt} "${cmd}"`;
+        outBox.innerText = `[Offline 상태] 백엔드 서버(topology_server.py)가 실행 중이지 않아 SSH 접속을 수행할 수 없습니다.\n\n터미널에서 아래 명령으로 서버를 먼저 시작하세요:\n  python3 topology_server.py\n\n그리고 브라우저에서 http://127.0.0.1:8080/Demo-01_SR-MPLS.html 으로 접속하시면 실시간 장비 출력이 표시됩니다.\n\n[수동 확인용 명령]\n  ssh root@${d.mgmt} "${cmd}"`;
       }
     }
 

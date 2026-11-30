@@ -2,7 +2,7 @@
 Demo-01_SR-MPLS · DC Fabric & EVPN-VPWS E-Line Interactive Demo Portal
 ======================================================================
 Streamlit web application showcasing:
-  1. Service_Topology_v1.0.html (Face-to-Face PTX Dashboard + Demo/Live CLI & Config)
+  1. Demo-01_SR-MPLS.html (Face-to-Face PTX Dashboard + Demo/Live CLI & Config)
   2. Network_Topology_Studio_v1.0.html (Interactive Topology Editor & Neighbor Isolation)
   3. E-Line (EVPN-VPWS over SR-MPLS) Control/Data Plane Verification Guide
   4. Automated SR-MPLS / EVPN Configuration Generator (IP Calculator + Jinja2)
@@ -226,7 +226,7 @@ irb.10                  up    up   inet     192.10.1.2/24""",
 
 def build_cloud_demo_service_html(html_text: str) -> str:
     """
-    Injects a seamless Cloud Demo Mode fallback into Service_Topology_v1.0.html:
+    Injects a seamless Cloud Demo Mode fallback into Demo-01_SR-MPLS.html:
     - If a local topology_server.py backend is reachable, uses Live SSH/NETCONF.
     - Otherwise (e.g., on Streamlit Community Cloud), responds interactively with
       captured real lab CLI outputs & simulated show | compare diff previews!
@@ -376,13 +376,13 @@ if page == "🌐 Service Topology 대시보드":
 
     st.caption("💡 장비를 클릭하면 우측 상세 정보 + 클릭 위치에 **Show Command / Configuration** 메뉴가 열립니다. (외부 클라우드 접속 시 실장비 수집 데이터 기반 데모 모드 자동 동작)")
 
-    html_path = BASE_DIR / "Service_Topology_v1.0.html"
+    html_path = BASE_DIR / "Demo-01_SR-MPLS.html"
     if html_path.exists():
         raw_html = html_path.read_text(encoding="utf-8")
         demo_html = build_cloud_demo_service_html(raw_html)
         components.html(demo_html, height=820, scrolling=False)
     else:
-        st.error("Service_Topology_v1.0.html 파일을 찾을 수 없습니다.")
+        st.error("Demo-01_SR-MPLS.html 파일을 찾을 수 없습니다.")
 
 
 # --- Page 2: Network Topology Studio (Interactive Editor) ---

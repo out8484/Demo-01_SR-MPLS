@@ -24,7 +24,7 @@ st.set_page_config(
     page_title="Demo-01 · SR-MPLS & EVPN-VPWS Topology Studio",
     page_icon="🌐",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
 # Custom sleek dark header/padding CSS
@@ -32,10 +32,11 @@ st.markdown(
     """
     <style>
       .block-container {
-        padding-top: 1.2rem;
+        padding-top: 2.6rem;
         padding-bottom: 1rem;
         padding-left: 1.5rem;
         padding-right: 1.5rem;
+        max-width: 100%;
       }
       header[data-testid="stHeader"] {
         background: rgba(11, 15, 25, 0.85);
@@ -54,10 +55,10 @@ st.markdown(
         background: #111827;
         border: 1px solid #2e3c56;
         border-radius: 10px;
-        padding: 12px 16px;
+        padding: 10px 14px;
       }
-      .kpi-label { font-size: 12px; color: #94a3b8; }
-      .kpi-val { font-size: 20px; font-weight: 800; color: #f8fafc; margin-top: 2px; }
+      .kpi-label { font-size: 11.5px; color: #94a3b8; }
+      .kpi-val { font-size: 16.5px; font-weight: 800; color: #f8fafc; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     </style>
     """,
     unsafe_allow_html=True,
@@ -232,6 +233,17 @@ def build_cloud_demo_service_html(html_text: str) -> str:
     """
     demo_json = json.dumps(DEMO_CLI_RESPONSES, ensure_ascii=False)
     injection = f"""
+  <style>
+    header {{ height: auto !important; min-height: 54px; padding: 8px 14px !important; flex-wrap: wrap; gap: 8px; }}
+    .floor-bar {{ height: auto !important; min-height: 40px; padding: 6px 14px !important; flex-wrap: wrap; gap: 6px; }}
+    .floor-tabs, .plan-tabs {{ flex-wrap: wrap; }}
+    aside#side-panel {{ width: clamp(270px, 25vw, 360px) !important; }}
+    @media (max-width: 980px) {{
+      .main-container {{ flex-direction: column !important; overflow-y: auto !important; }}
+      .canvas-wrapper {{ min-height: 480px !important; }}
+      aside#side-panel {{ width: 100% !important; border-left: none !important; border-top: 1px solid var(--border-color); }}
+    }}
+  </style>
   <script>
     (function() {{
       const DEMO_DB = {demo_json};
@@ -320,23 +332,10 @@ def load_inventory_data():
     return {}
 
 
-# --- Sidebar Navigation ---
+# --- Top Navigation Header (Full-Width Widescreen Mode) ---
 with st.sidebar:
     st.markdown("## 🌐 Demo-01 · SR-MPLS")
     st.markdown('<span class="demo-badge">EVPN-VPWS E-Line Demo Portal</span>', unsafe_allow_html=True)
-    st.markdown("---")
-
-    page = st.radio(
-        "메뉴 선택",
-        [
-            "🌐 Service Topology 대시보드",
-            "✏️ Network Topology Studio (편집기)",
-            "⚡ E-Line 서비스 검증 가이드",
-            "⚙️ SR-MPLS 자동화 설정 생성기",
-            "📋 장비 인벤토리 & 버전 이력",
-        ],
-    )
-
     st.markdown("---")
     st.markdown("### 📊 패브릭 요약")
     st.caption("• **DC-1**: PT10K-1, PT10K-2, CE_1, HPE-5710")
@@ -344,6 +343,27 @@ with st.sidebar:
     st.caption("• **DCI WAN**: 4 × 100G (IS-IS L2 + SR-MPLS)")
     st.caption("• **E-Line**: EVPN-VPWS-101 (SID 11 ↔ 21)")
     st.caption("• **검증 결과**: Ping 5/5 (0.0% Loss)")
+
+st.markdown(
+    '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">'
+    '<div style="font-size:20px;font-weight:800;color:#f8fafc;">🌐 Demo-01 · SR-MPLS &amp; EVPN-VPWS E-Line Interactive Portal</div>'
+    '<span class="demo-badge">DC-1 (PTX 1·2) ↔ DC-2 (PTX 3·4) · Ping 0.0% Loss</span>'
+    '</div>',
+    unsafe_allow_html=True,
+)
+
+page = st.radio(
+    "메뉴 선택",
+    [
+        "🌐 Service Topology 대시보드",
+        "✏️ Network Topology Studio (편집기)",
+        "⚡ E-Line 서비스 검증 가이드",
+        "⚙️ SR-MPLS 자동화 설정 생성기",
+        "📋 장비 인벤토리 & 버전 이력",
+    ],
+    horizontal=True,
+    label_visibility="collapsed",
+)
 
 
 # --- Page 1: Service Topology Dashboard ---
